@@ -10,13 +10,39 @@
       "startDate": "2023-10-27"
     },
     "thinkOfYou": {
-      "total": 40,
-      "streak": 3,
-      "lastSent": 1788346442203,
+      "total": 63,
+      "streak": 1,
+      "lastSent": 1791675914047,
       "history": []
     },
-    "pendingNotifications": [],
-    "completedOnAFait": [],
+    "pendingNotifications": [
+      {
+        "id": "1791781335852",
+        "type": "info",
+        "text": "Blandine t'a envoyé un \"Je pense à toi\" ! (Série : 23 jours) 🤍",
+        "link": "/",
+        "createdAt": 1791781335852
+      },
+      {
+        "id": "1791873665184",
+        "type": "info",
+        "text": "Blandine t'a envoyé un \"Je pense à toi\" ! (Série : 24 jours) 🤍",
+        "link": "/",
+        "createdAt": 1791873665184
+      },
+      {
+        "id": "1791933080978",
+        "type": "info",
+        "text": "Blandine t'a envoyé un \"Je pense à toi\" ! (Série : 25 jours) 🤍",
+        "link": "/",
+        "createdAt": 1791933080978
+      }
+    ],
+    "completedOnAFait": [
+      "dormir_ensemble2",
+      "calin_sousvetement",
+      "calin_nue"
+    ],
     "placesToVisit": [
       {
         "id": "1785795150517",
@@ -1591,11 +1617,89 @@
         "addedBy": {
           "username": "blandine"
         }
+      },
+      {
+        "id": "1790289339478",
+        "title": "Notre première fois",
+        "desc": "En mode Picasso life",
+        "date": "2026-09-04",
+        "lat": 47.3199607,
+        "lng": 4.9496131,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790289777373",
+        "title": "Premier cunni ",
+        "desc": "Il y avait un énorme orage mais c'était cool",
+        "date": "2026-08-30",
+        "lat": 47.456695,
+        "lng": 6.484874,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790289927803",
+        "title": "Concert de rentrée ",
+        "desc": "Petit concert de rentrée gratos, le lendemain on a acheté le petit cœur 🖤",
+        "date": "2026-09-04",
+        "lat": 47.3266136,
+        "lng": 5.0450149,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790290050426",
+        "title": "Ton premier tatouage",
+        "desc": "Ton premier tatouage, 🌿 au Tattoo Show",
+        "date": "2026-09-12",
+        "lat": 47.4931389,
+        "lng": 6.8205969,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790807980942",
+        "title": "Soirée boom dans le hall",
+        "desc": "Le cocktails sans alcool",
+        "date": "2026-09-25",
+        "lat": 47.7536246,
+        "lng": 7.3492699,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790808264073",
+        "title": "Picasso Life ",
+        "desc": "Dans la forêt et il y a eu une branlette. J'étais chokbar !",
+        "date": "2026-09-26",
+        "lat": 47.7210795,
+        "lng": 7.3668443,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790808342478",
+        "title": "Pokawa",
+        "desc": "Ça va pour un plat froid, ambiance sympa. Blandine giga rayonnante.",
+        "date": "2026-09-30",
+        "lat": 47.7469998,
+        "lng": 7.3402492,
+        "addedBy": {
+          "username": "marc"
+        }
       }
     ],
-    "friendshipLevel": 3.7,
+    "friendshipLevel": 3.9,
     "updatedBy": "marc",
-    "pendingFriendshipProposal": null
+    "pendingFriendshipProposal": null,
+    "reached4PlusAt": "2026-09-24T22:54:29.859Z"
   },
   "blandine": {
     "username": "blandine",
@@ -1608,9 +1712,9 @@
       "startDate": "2023-10-27"
     },
     "thinkOfYou": {
-      "total": 41,
-      "streak": 38,
-      "lastSent": 1788349209378,
+      "total": 74,
+      "streak": 25,
+      "lastSent": 1791933080978,
       "history": []
     },
     "pendingNotifications": [],
@@ -3189,10 +3293,88 @@
         "addedBy": {
           "username": "blandine"
         }
+      },
+      {
+        "id": "1790289339478",
+        "title": "Notre première fois",
+        "desc": "En mode Picasso life",
+        "date": "2026-09-04",
+        "lat": 47.3199607,
+        "lng": 4.9496131,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790289777373",
+        "title": "Premier cunni ",
+        "desc": "Il y avait un énorme orage mais c'était cool",
+        "date": "2026-08-30",
+        "lat": 47.456695,
+        "lng": 6.484874,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790289927803",
+        "title": "Concert de rentrée ",
+        "desc": "Petit concert de rentrée gratos, le lendemain on a acheté le petit cœur 🖤",
+        "date": "2026-09-04",
+        "lat": 47.3266136,
+        "lng": 5.0450149,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790290050426",
+        "title": "Ton premier tatouage",
+        "desc": "Ton premier tatouage, 🌿 au Tattoo Show",
+        "date": "2026-09-12",
+        "lat": 47.4931389,
+        "lng": 6.8205969,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790807980942",
+        "title": "Soirée boom dans le hall",
+        "desc": "Le cocktails sans alcool",
+        "date": "2026-09-25",
+        "lat": 47.7536246,
+        "lng": 7.3492699,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790808264073",
+        "title": "Picasso Life ",
+        "desc": "Dans la forêt et il y a eu une branlette. J'étais chokbar !",
+        "date": "2026-09-26",
+        "lat": 47.7210795,
+        "lng": 7.3668443,
+        "addedBy": {
+          "username": "marc"
+        }
+      },
+      {
+        "id": "1790808342478",
+        "title": "Pokawa",
+        "desc": "Ça va pour un plat froid, ambiance sympa. Blandine giga rayonnante.",
+        "date": "2026-09-30",
+        "lat": 47.7469998,
+        "lng": 7.3402492,
+        "addedBy": {
+          "username": "marc"
+        }
       }
     ],
     "pendingFriendshipProposal": null,
-    "friendshipLevel": 3.7,
-    "updatedBy": "marc"
+    "friendshipLevel": 3.9,
+    "updatedBy": "marc",
+    "reached4PlusAt": "2026-09-24T22:54:29.858Z"
   }
 }
