@@ -72,3 +72,8 @@ input[type=checkbox] { width: auto; accent-color: var(--primary-dark); }
 #widget-messaging-entry { flex-wrap: wrap; gap: 8px; }
 #widget-messaging-entry .widget-content { flex: 1 1 125px; }
 #music-title[data-empty] { color: var(--text-secondary); }
+@media (max-width: 370px) {
+    .mood-selector { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .mood-selector .mood-btn { min-width: 0; font-size: 1.65rem; }
+    .badges-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
