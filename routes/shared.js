@@ -1,3 +1,4 @@
+const replaceFile = require('../store/write');
 // routes/shared.js
 const express = require('express');
 const router = express.Router();
@@ -13,12 +14,8 @@ const metaPath = path.join(dataDir, 'photo-meta.json');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
-// Configuration de multer (écrase l'ancienne photo)
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, uploadDir),
-    filename: (req, file, cb) => cb(null, 'shared-photo.jpg')
-});
-const upload = multer({ storage: storage });
+const photo = require('../store/photo');
+const upload = multer({ limits: { fileSize: 10 * 1024 * 1024, files: 1 } });
 
 // Lire les métadonnées (qui a mis la photo)
 function getMeta() {
@@ -30,7 +27,7 @@ function getMeta() {
 
 // Sauvegarder les métadonnées
 function saveMeta(author) {
-    fs.writeFileSync(metaPath, JSON.stringify({ author }));
+    replaceFile(metaPath, JSON.stringify({ author }));
 }
 
 // 1. Récupérer la photo actuelle et son auteur
@@ -41,7 +38,7 @@ router.get('/photo', (req, res) => {
     if (fs.existsSync(photoPath)) {
         res.json({ 
             photoUrl: `/images/shared-photo.jpg?t=${Date.now()}`,
-            author: meta.author
+            author: meta.author?.username || meta.author
         });
     } else {
         res.json({ photoUrl: null, author: null });
@@ -49,7 +46,7 @@ router.get('/photo', (req, res) => {
 });
 
 // 2. Uploader une nouvelle photo
-router.post('/photo', upload.single('photo'), (req, res) => {
+router.post('/photo', upload.single('photo'), async (req, res) => {
     if (!req.session.user) {
         return res.status(401).json({ error: 'Non connecté' });
     }
@@ -58,12 +55,15 @@ router.post('/photo', upload.single('photo'), (req, res) => {
     }
 
     // On sauvegarde QUI vient d'uploader
-    saveMeta(req.session.user);
+    const image = await photo(req.file.buffer);
+    const bytes = await image.jpeg({ quality: 88 }).toBuffer();
+    replaceFile(path.join(uploadDir, 'shared-photo.jpg'), bytes);
+    saveMeta(req.session.user.username);
 
     res.json({ 
         success: true, 
         photoUrl: `/images/shared-photo.jpg?t=${Date.now()}`,
-        author: req.session.user
+        author: req.session.user.username
     });
 });
 

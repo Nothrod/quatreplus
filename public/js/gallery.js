@@ -1,3 +1,4 @@
+import { escapeText } from './ui.js';
 // public/js/gallery.js
 
 let allGalleryImages = []; // Stocke la liste complète pour la lightbox
@@ -10,6 +11,7 @@ export async function loadGallery() {
             window.location.href = '/';
             return;
         }
+        if (!res.ok) throw new Error();
         allGalleryImages = await res.json();
         const grid = document.getElementById('gallery-grid');
         if (!grid) return;
@@ -28,10 +30,10 @@ export async function loadGallery() {
             const div = document.createElement('div');
             div.className = 'gallery-item';
             div.innerHTML = `
-            <img src="/images/gallery/${image.filename}" alt="${image.originalName}" loading="lazy">
+            <img src="/images/gallery/${image.filename}" alt="${escapeText(image.originalName)}" loading="lazy">
             <div class="gallery-info">
             <strong>${uploaderName}</strong><br>
-            ${image.description ? image.description : 'Un beau souvenir'}<br>
+            ${image.description ? escapeText(image.description) : 'Un beau souvenir'}<br>
             <small>${date}</small>
             </div>
             `;
@@ -41,7 +43,7 @@ export async function loadGallery() {
             grid.appendChild(div);
         });
     } catch (err) {
-        console.error('Erreur chargement galerie:', err);
+        document.getElementById('gallery-grid').textContent = 'Galerie indisponible. Réessaie dans un instant.';
     }
 }
 
@@ -162,6 +164,12 @@ document.addEventListener('DOMContentLoaded', () => {
         galleryInput.addEventListener('change', () => {
             const files = galleryInput.files;
             uploadBtn.disabled = files.length === 0;
+            if (files.length > 15 || Array.from(files).some(f => f.size > 10 * 1024 * 1024)) {
+                galleryInput.value = '';
+                uploadBtn.disabled = true;
+                uploadBtn.textContent = 'Envoyer';
+                return alert('Sélectionne 15 photos maximum, de 10 Mo chacune au plus.');
+            }
             if (files.length > 0) {
                 const totalSize = Array.from(files).reduce((acc, file) => acc + file.size, 0);
                 uploadBtn.textContent = `Envoyer ${files.length} photo(s) (${(totalSize / 1024 / 1024).toFixed(1)} Mo)`;

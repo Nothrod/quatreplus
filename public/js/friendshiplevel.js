@@ -46,16 +46,9 @@ export function initFriendshipLevel(userData) {
 
                 if (levelLabelEl) levelLabelEl.textContent = 'Amitié 4+ depuis';
                 if (levelNumberEl) levelNumberEl.textContent = days;
-                if (levelUnitEl) levelUnitEl.textContent = 'jours 👑';
+                if (levelUnitEl) levelUnitEl.textContent = days === 1 ? 'jour' : 'jours';
                 if (progressBarEl) progressBarEl.style.width = '100%';
 
-                // Style doré pour le statut
-                if (statusEl) {
-                    statusEl.style.background = 'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)';
-                    statusEl.querySelector('.status-text').style.color = 'white';
-                    statusEl.querySelector('.status-text').style.fontWeight = '700';
-                    statusEl.querySelector('.status-text').textContent = 'Niveau Maximum Atteint !';
-                }
             } else {
                 // ✅ MODE PROGRESSION (3.5 à 3.9)
                 friendshipWidget.classList.remove('is-max-level');
@@ -102,7 +95,7 @@ export function initFriendshipLevel(userData) {
                 currentDisplayEl.textContent = `${displayLevelProfile.toFixed(1)}+`;
             }
 
-            const authorName = dataLevel.updatedBy ? (dataLevel.updatedBy === 'marc' ? 'Marc' : 'Blandine') : '';
+            const authorName = { marc: 'Marc', blandine: 'Blandine' }[dataLevel.updatedBy];
             if (currentAuthorEl) {
                 currentAuthorEl.textContent = authorName ? `Validé par ${authorName}` : '';
             }
@@ -203,6 +196,8 @@ export function initFriendshipLevel(userData) {
         loadProfile();
     });
 
+    document.querySelector('[data-tab="tab-profile"]').addEventListener('click', loadProfile);
+    document.querySelector('[data-tab="tab-home"]').addEventListener('click', loadDashboard);
     // Lancement initial
     loadDashboard();
     loadProfile();

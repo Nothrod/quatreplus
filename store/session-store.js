@@ -1,3 +1,4 @@
+const replaceFile = require('../store/write');
 // store/session-store.js
 const fs = require('fs');
 const path = require('path');
@@ -8,7 +9,7 @@ const sessionsPath = path.join(__dirname, '../data/sessions.json');
 
 // Créer le fichier s'il n'existe pas
 if (!fs.existsSync(sessionsPath)) {
-    fs.writeFileSync(sessionsPath, JSON.stringify({}));
+    replaceFile(sessionsPath, JSON.stringify({}));
 }
 
 class SimpleJSONStore extends Store {
@@ -33,7 +34,7 @@ class SimpleJSONStore extends Store {
             callback(null, record.session);
         } catch (err) {
             console.error("Erreur lecture session:", err);
-            callback(err);
+            callback?.(err);
         }
     }
 
@@ -47,12 +48,14 @@ class SimpleJSONStore extends Store {
                 expires: Date.now() + (this.ttl * 1000)
             };
 
-            // Écriture directe, sans renommage (évite le bug Windows EPERM)
-            fs.writeFileSync(sessionsPath, JSON.stringify(sessions, null, 2));
-            callback(null);
+            for (const [id, record] of Object.entries(sessions)) {
+                if (record.expires <= Date.now()) delete sessions[id];
+            }
+            replaceFile(sessionsPath, JSON.stringify(sessions, null, 2));
+            callback?.(null);
         } catch (err) {
             console.error("Erreur écriture session:", err);
-            callback(err);
+            callback?.(err);
         }
     }
 
@@ -61,11 +64,11 @@ class SimpleJSONStore extends Store {
             const data = fs.readFileSync(sessionsPath, 'utf8');
             const sessions = JSON.parse(data || '{}');
             delete sessions[sid];
-            fs.writeFileSync(sessionsPath, JSON.stringify(sessions, null, 2));
-            callback(null);
+            replaceFile(sessionsPath, JSON.stringify(sessions, null, 2));
+            callback?.(null);
         } catch (err) {
             console.error("Erreur suppression session:", err);
-            callback(err);
+            callback?.(err);
         }
     }
 }

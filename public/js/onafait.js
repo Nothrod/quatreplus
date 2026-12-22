@@ -5,6 +5,9 @@ export function initOnAFait() {
     const backBtn = document.getElementById('onafait-back-btn');
     const onafaitList = document.getElementById('onafait-list');
 
+    const summary = document.getElementById('onafait-dashboard-summary');
+    loadOnAFaitList();
+
     // 1. Gérer le clic sur le widget du dashboard pour ouvrir l'onglet
     if (entryWidget) {
         entryWidget.addEventListener('click', (e) => {
@@ -40,6 +43,7 @@ export function initOnAFait() {
             const response = await fetch('/api/onafait/list');
             if (!response.ok) throw new Error('Erreur de chargement');
             const items = await response.json();
+            summary.textContent = items.filter(item => item.completed).length + ' sur ' + items.length + ' réalisés';
 
             onafaitList.innerHTML = ''; // Vider le message de chargement
 
@@ -68,6 +72,7 @@ export function initOnAFait() {
                 // Gérer le changement d'état (cocher/décocher)
                 const checkbox = div.querySelector('input[type="checkbox"]');
                 checkbox.addEventListener('change', async (e) => {
+                    checkbox.disabled = true;
                     const completed = e.target.checked;
                     try {
                         const res = await fetch('/api/onafait/toggle', {
@@ -81,11 +86,7 @@ export function initOnAFait() {
                             // Recharger la liste pour refléter les changements et les nouveaux points
                             loadOnAFaitList();
 
-                            // Optionnel : Mettre à jour le widget du niveau d'amitié sur le dashboard s'il est visible
-                            const levelDisplay = document.getElementById('friendship-level');
-                            if (levelDisplay && data.displayLevel) {
-                                levelDisplay.textContent = data.displayLevel;
-                            }
+                            window.dispatchEvent(new Event('friendship-level-updated'));
                         } else {
                             alert(data.error || 'Erreur lors de la mise à jour');
                             e.target.checked = !completed; // Revenir à l'état précédent en cas d'erreur
@@ -94,14 +95,13 @@ export function initOnAFait() {
                         console.error('Erreur toggle:', err);
                         alert('Erreur de connexion au serveur');
                         e.target.checked = !completed;
-                    }
+                    } finally { checkbox.disabled = false; }
                 });
 
                 // Permettre de cliquer sur toute la ligne pour cocher
                 div.addEventListener('click', (e) => {
-                    if (e.target !== checkbox) {
-                        checkbox.checked = !checkbox.checked;
-                        checkbox.dispatchEvent(new Event('change'));
+                    if (e.target !== checkbox && !e.target.closest('label')) {
+                        checkbox.click();
                     }
                 });
 
@@ -109,6 +109,7 @@ export function initOnAFait() {
             });
 
         } catch (err) {
+            summary.textContent = "Liste indisponible";
             console.error(err);
             onafaitList.innerHTML = '<p style="text-align: center; color: #e53e3e; padding: 20px;">Erreur lors du chargement des données.</p>';
         }

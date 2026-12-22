@@ -2,18 +2,7 @@
 const express = require('express');
 const router = express.Router();
 
-let users = {};
-let saveStore = () => console.warn('⚠️ saveStore non disponible');
-
-try {
-    const store = require('../data/store');
-    users = store.users || {};
-    if (typeof store.saveStore === 'function') {
-        saveStore = store.saveStore;
-    }
-} catch (err) {
-    console.error('❌ Erreur critique chargement store:', err);
-}
+const { users, saveStore } = require('../data/store');
 
 const checkAuth = (req, res, next) => {
     if (!req.session.user || !req.session.user.username) {
@@ -33,7 +22,7 @@ router.get('/', checkAuth, (req, res) => {
 
         const level = currentUserData.friendshipLevel || 3.5;
         const hasPending = otherUserData.pendingFriendshipProposal;
-        const amIWaiting = hasPending && hasPending.proposedBy?.toLowerCase() === req.currentUser;
+        const amIWaiting = Boolean(hasPending) && hasPending.proposedBy?.toLowerCase() === req.currentUser;
 
         res.json({
             currentLevel: level,
@@ -68,7 +57,10 @@ router.get('/pending', checkAuth, (req, res) => {
 
 router.post('/propose', checkAuth, (req, res) => {
     try {
-        const { level } = req.body;
+        const level = Number(req.body?.level);
+        if (![3.5, 3.6, 3.7, 3.8, 3.9, 4].includes(level)) {
+            return res.status(400).json({ error: 'Niveau invalide' });
+        }
         const currentUserData = users[req.currentUser];
         const otherUsername = req.currentUser === 'marc' ? 'blandine' : 'marc';
         const otherUserData = users[otherUsername];
@@ -81,12 +73,7 @@ router.post('/propose', checkAuth, (req, res) => {
             date: new Date().toISOString()
         };
 
-        try {
-            saveStore(users);
-            console.log(`📤 [PROPOSE] ${req.currentUser} propose ${level} à ${otherUsername}`);
-        } catch (saveErr) {
-            console.error('❌ Échec sauvegarde (propose):', saveErr);
-        }
+        saveStore(users);
 
         res.json({ success: true, message: 'Proposition envoyée !' });
     } catch (err) {
@@ -110,6 +97,7 @@ router.post('/accept', checkAuth, (req, res) => {
                 if (user) {
                     user.friendshipLevel = newLevel;
                     user.updatedBy = proposer;
+                    if (newLevel < 4) user.reached4PlusAt = null;
                     if (newLevel >= 4.0 && !user.reached4PlusAt) {
                         user.reached4PlusAt = new Date().toISOString();
                     }
@@ -117,12 +105,7 @@ router.post('/accept', checkAuth, (req, res) => {
                 }
             });
 
-            try {
-                saveStore(users);
-                console.log(`✅ [ACCEPT] ${req.currentUser} a validé le niveau ${newLevel}`);
-            } catch (saveErr) {
-                console.error('❌ Échec sauvegarde (accept):', saveErr);
-            }
+            saveStore(users);
 
             res.json({ success: true, newLevel });
         } else {
@@ -132,6 +115,12 @@ router.post('/accept', checkAuth, (req, res) => {
         console.error('❌ Erreur dans POST /api/friendship/accept:', err);
         res.status(500).json({ error: 'Erreur serveur' });
     }
+});
+
+router.post('/reject', checkAuth, (req, res) => {
+    users[req.currentUser].pendingFriendshipProposal = null;
+    saveStore(users);
+    res.json({ success: true });
 });
 
 module.exports = router;

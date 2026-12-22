@@ -1,3 +1,4 @@
+import { zoomPhoto } from './ui.js';
 export function initDashboard(userData) {
     // Récupération des éléments avec vérification de sécurité
     const dashboardPhoto = document.getElementById('dashboard-photo');
@@ -5,9 +6,6 @@ export function initDashboard(userData) {
     const photoFallback = document.getElementById('photo-fallback');
     const photoUpload = document.getElementById('photo-upload');
     const photoAuthorText = document.getElementById('photo-author'); // Peut être null si absent du HTML
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-    const lightboxClose = document.getElementById('lightbox-close');
     const counterEl = document.getElementById('days-counter');
 
     async function loadSharedPhoto() {
@@ -15,6 +13,7 @@ export function initDashboard(userData) {
             const res = await fetch('/api/shared/photo');
             const data = await res.json();
 
+            document.getElementById('photo-expand-btn').disabled = !data.photoUrl;
             if (data.photoUrl) {
                 if (sharedPhoto) {
                     sharedPhoto.src = data.photoUrl;
@@ -55,15 +54,8 @@ export function initDashboard(userData) {
                 const res = await fetch('/api/shared/photo', { method: 'POST', body: formData });
                 const data = await res.json();
 
-                if (data.success) {
-                    if (sharedPhoto) {
-                        sharedPhoto.src = data.photoUrl;
-                        sharedPhoto.style.display = 'block';
-                    }
-                    if (photoFallback) {
-                        photoFallback.style.display = 'none';
-                    }
-                }
+                if (!data.success) return alert(data.error || 'Envoi impossible');
+                await loadSharedPhoto();
             } catch (err) {
                 console.error('Erreur upload photo:', err);
                 alert('Erreur serveur lors de l\'upload');
@@ -73,35 +65,10 @@ export function initDashboard(userData) {
         });
     }
 
-    // Lightbox (avec vérifications)
-    if (dashboardPhoto && lightbox && lightboxImg && lightboxClose) {
-        dashboardPhoto.addEventListener('click', (e) => {
-            // Ignorer le clic si on clique sur le bouton d'upload (l'overlay)
-            if (e.target.closest('.photo-overlay')) return;
-
-            if (sharedPhoto && sharedPhoto.src && sharedPhoto.style.display !== 'none') {
-                lightboxImg.src = sharedPhoto.src;
-                lightbox.classList.add('active');
-            }
-        });
-
-        const closeLightbox = () => {
-            lightbox.classList.remove('active');
-            lightboxImg.src = '';
-        };
-
-        lightboxClose.addEventListener('click', closeLightbox);
-
-        lightbox.addEventListener('click', (e) => {
-            if (e.target === lightbox) closeLightbox();
-        });
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && lightbox.classList.contains('active')) {
-                    closeLightbox();
-                }
-            });
-    }
+    dashboardPhoto?.addEventListener('click', event => {
+        if (event.target.closest('.photo-change-btn')) return;
+        if (sharedPhoto?.src && sharedPhoto.style.display !== 'none') zoomPhoto(sharedPhoto.src);
+    });
 
     // Compteur de jours (avec vérification)
     if (counterEl) {

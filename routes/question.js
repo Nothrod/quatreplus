@@ -1,8 +1,9 @@
+const replaceFile = require('../store/write');
 const express = require('express');
 const router = express.Router();
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+const { keyFor, encrypt, decrypt } = require('../store/secure');
 
 // ➕ 1. IMPORT DU STORE GLOBAL POUR LES NOTIFICATIONS
 const { users, saveStore } = require('../data/store');
@@ -19,77 +20,34 @@ const readJSON = (filePath) => {
     const raw = fs.readFileSync(filePath, 'utf8');
     return raw.trim() ? JSON.parse(raw) : [];
 };
-const writeJSON = (filePath, data) => fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+
 
 // ==========================================
 // 🔐 CHIFFREMENT AES-256-GCM (Pour l'historique des réponses)
 // ==========================================
 const keyPath = path.join(__dirname, '../data/.question_key');
 
-function getKey() {
-    if (process.env.MESSAGE_SECRET) {
-        return crypto.createHash('sha256').update(process.env.MESSAGE_SECRET).digest();
-    }
-    if (fs.existsSync(keyPath)) {
-        return Buffer.from(fs.readFileSync(keyPath, 'utf8').trim(), 'hex');
-    }
-    const newKey = crypto.randomBytes(32);
-    fs.writeFileSync(keyPath, newKey.toString('hex'), { mode: 0o600 });
-    return newKey;
-}
-
-function encryptData(obj) {
-    const key = getKey();
-    const iv = crypto.randomBytes(12);
-    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-    const enc = Buffer.concat([cipher.update(JSON.stringify(obj), 'utf8'), cipher.final()]);
-    return {
-        encrypted: true,
-        iv: iv.toString('base64'),
-        tag: cipher.getAuthTag().toString('base64'),
-        data: enc.toString('base64')
-    };
-}
-
-function decryptData(payload) {
-    const key = getKey();
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(payload.iv, 'base64'));
-    decipher.setAuthTag(Buffer.from(payload.tag, 'base64'));
-    const dec = Buffer.concat([decipher.update(Buffer.from(payload.data, 'base64')), decipher.final()]);
-    return JSON.parse(dec.toString('utf8'));
-}
+const encryptData = value => encrypt(value, keyFor(keyPath, process.env.MESSAGE_SECRET, true));
+const decryptData = value => decrypt(value, keyFor(keyPath, process.env.MESSAGE_SECRET));
 
 function readSecureJSON(filePath) {
     if (!fs.existsSync(filePath)) return [];
-    try {
-        const raw = fs.readFileSync(filePath, 'utf8');
-        if (!raw.trim()) return [];
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.encrypted) {
-            return decryptData(parsed);
-        }
-        return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-        console.error('Erreur lecture données sécurisées:', e);
-        return [];
-    }
+    const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    const history = raw?.encrypted ? decryptData(raw) : raw;
+    if (!Array.isArray(history)) throw new Error('Historique invalide');
+    return history;
 }
 
 function writeSecureJSON(filePath, data) {
     const encryptedPayload = encryptData(data);
-    fs.writeFileSync(filePath, JSON.stringify(encryptedPayload, null, 2));
+    replaceFile(filePath, JSON.stringify(encryptedPayload, null, 2));
 }
 
 // ==========================================
 // UTILITAIRES
 // ==========================================
-const isToday = (dateString) => {
-    const date = new Date(dateString);
-    const today = new Date();
-    return date.getDate() === today.getDate() &&
-    date.getMonth() === today.getMonth() &&
-    date.getFullYear() === today.getFullYear();
-};
+const day = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris' });
+const isToday = date => day.format(new Date(date)) === day.format(new Date());
 
 // ==========================================
 // ROUTES
@@ -124,16 +82,16 @@ router.get('/', (req, res) => {
             const shuffledCats = [...categories].sort(() => 0.5 - Math.random());
             let pickedCategory = null;
             let questionText = null;
+            const used = new Set(history.map(entry => entry.text));
 
             for (const cat of shuffledCats) {
                 const filePath = path.join(questionsDir, `${cat}.json`);
                 if (fs.existsSync(filePath)) {
-                    const pool = readJSON(filePath);
+                    const pool = readJSON(filePath).filter(text => !used.has(text));
                     if (pool.length > 0) {
                         pickedCategory = cat;
                         const randomIndex = Math.floor(Math.random() * pool.length);
-                        questionText = pool.splice(randomIndex, 1)[0];
-                        writeJSON(filePath, pool);
+                        questionText = pool[randomIndex];
                         break;
                     }
                 }
@@ -167,7 +125,10 @@ router.get('/', (req, res) => {
 
 router.post('/answer', (req, res) => {
     try {
-        const { questionId, answer } = req.body;
+        const { questionId, answer } = req.body || {};
+        if (typeof answer !== 'string' || !answer.trim() || answer.length > 5000) {
+            return res.status(400).json({ error: 'Réponse vide ou trop longue' });
+        }
         const currentUser = req.session.user.username.toLowerCase();
         const otherUser = currentUser === 'marc' ? 'blandine' : 'marc';
         const currentDisplayName = currentUser === 'marc' ? 'Marc' : 'Blandine';
@@ -179,7 +140,10 @@ router.post('/answer', (req, res) => {
         const questionIndex = history.findIndex(q => q.id === questionId);
 
         if (questionIndex !== -1) {
-            history[questionIndex][answerKey] = answer;
+            if (questionIndex !== history.length - 1 || !isToday(history[questionIndex].date)) {
+                return res.status(409).json({ error: 'La question a changé. Recharge la page.' });
+            }
+            history[questionIndex][answerKey] = answer.trim();
 
             if (currentUser === 'marc') delete history[questionIndex].Marc_answer;
             if (currentUser === 'blandine') delete history[questionIndex].Blandine_answer;
@@ -201,7 +165,7 @@ router.post('/answer', (req, res) => {
                 saveStore(users);
             }
 
-            res.json({ success: true, history });
+            res.json({ success: true });
         } else {
             res.status(404).json({ error: 'Question introuvable' });
         }

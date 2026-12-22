@@ -12,6 +12,8 @@ export function initThinkOfYou() {
     const otherTotalEl = document.getElementById('other-total');
     const resetBtn = document.getElementById('reset-think-btn');
 
+    window.addEventListener('thinkOfYouReceived', loadThinkOfYou);
+    document.querySelector('[data-tab="tab-think"]').addEventListener('click', loadThinkOfYou);
     let previousStreak = 0;
     const badgeThresholds = [7, 30, 100, 365];
 

@@ -1,5 +1,15 @@
 const express = require('express');
 const router = express.Router();
+router.use((req, res, next) => {
+    if (!['POST', 'PUT'].includes(req.method)) return next();
+    const { name: label, lat, lng } = req.body || {};
+    const valid = (value, limit) => ['string', 'number'].includes(typeof value) &&
+        String(value).trim() && Math.abs(Number(value)) <= limit;
+    if (typeof label !== 'string' || !label.trim() || !valid(lat, 90) || !valid(lng, 180)) {
+        return res.status(400).json({ error: 'Nom ou coordonnées invalides' });
+    }
+    next();
+});
 const { users, saveStore } = require('../data/store');
 
 // Récupérer tous les lieux
@@ -13,7 +23,7 @@ router.post('/', (req, res) => {
     if (!req.session.user) return res.status(401).json({ error: 'Non connecté' });
 
     const { name, lat, lng, type, description, photoUrl } = req.body;
-    const currentUser = req.session.user;
+    const currentUser = req.session.user.username;
     const otherUser = currentUser === 'marc' ? 'blandine' : 'marc';
     const displayName = currentUser === 'marc' ? 'Marc' : 'Blandine';
 
@@ -56,7 +66,8 @@ router.put('/:id', (req, res) => {
     if (!req.session.user) return res.status(401).json({ error: 'Non connecté' });
     const place = users.marc.placesToVisit.find(p => p.id === req.params.id);
     if (place) {
-        Object.assign(place, req.body);
+        const { name, lat, lng, type, description, photoUrl } = req.body;
+        Object.assign(place, { name, lat: Number(lat), lng: Number(lng), type, description, photoUrl });
         users.blandine.placesToVisit = [...users.marc.placesToVisit];
         saveStore(users);
         res.json({ success: true, place });

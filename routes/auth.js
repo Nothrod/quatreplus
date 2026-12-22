@@ -13,35 +13,32 @@ const findUser = (username) => {
 };
 
 // POST /api/auth/login
-router.post('/login', (req, res) => {
-    const { username, password } = req.body;
-    console.log(`[BACKEND] Tentative de login pour: "${username}"`);
-
-    if (!username || !password) {
-        return res.status(400).json({ error: 'Nom d\'utilisateur et mot de passe requis' });
+const attempts = new Map();
+router.post('/login', async (req, res, next) => {
+    const { username, password } = req.body || {};
+    if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
+        return res.status(400).json({ error: 'Pseudo et mot de passe requis' });
     }
+    const now = Date.now();
+    for (const [ip, record] of attempts) if (record.until <= now) attempts.delete(ip);
+    const record = attempts.get(req.ip) || { count: 0, until: now + 60000 };
+    attempts.set(req.ip, record);
+    if (++record.count > 10) return res.status(429).json({ error: 'Réessaie dans une minute.' });
 
-    const user = findUser(username);
-    if (!user) {
-        console.log(`⚠️ [BACKEND] Échec : Utilisateur "${username}" non trouvé.`);
-        return res.status(401).json({ error: 'Utilisateur non trouvé' });
-    }
-
-    if (bcrypt.compareSync(password, user.password)) {
-        const normalizedUsername = user.username.toLowerCase();
-        req.session.user = { username: normalizedUsername };
-
-        console.log(`✅ [BACKEND] Connexion réussie : ${normalizedUsername}. Session ID:`, req.sessionID);
-        res.json({ success: true, user: normalizedUsername });
-    } else {
-        console.log(`⚠️ [BACKEND] Échec : Mot de passe incorrect pour "${username}"`);
-        res.status(401).json({ error: 'Mot de passe incorrect' });
-    }
+    const user = findUser(username.trim());
+    const valid = await bcrypt.compare(password, user?.password || users.marc.password);
+    if (!user || !valid) return res.status(401).json({ error: 'Identifiants incorrects' });
+    attempts.delete(req.ip);
+    req.session.regenerate(err => {
+        if (err) return next(err);
+        const username = user.username.toLowerCase();
+        req.session.user = { username };
+        req.session.save(error => error ? next(error) : res.json({ success: true, user: username }));
+    });
 });
 
 // POST /api/auth/logout
 router.post('/logout', (req, res) => {
-    console.log(`[BACKEND] Déconnexion demandée.`);
     req.session.destroy((err) => {
         if (err) {
             console.error('Erreur destruction session:', err);
@@ -54,7 +51,6 @@ router.post('/logout', (req, res) => {
 
 // GET /api/auth/me
 router.get('/me', (req, res) => {
-    console.log(`[BACKEND] Vérification /me. Session user actuelle:`, req.session.user);
 
     if (req.session.user && req.session.user.username) {
         const currentUserLower = req.session.user.username.toLowerCase();
@@ -79,5 +75,4 @@ router.get('/me', (req, res) => {
     }
 });
 
-// ⚠️ CETTE LIGNE EST ABSOLUMENT CRUCIALE. ELLE DOIT ÊTRE TOUTE SEULE À LA FIN.
 module.exports = router;

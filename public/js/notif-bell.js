@@ -1,3 +1,4 @@
+import { escapeText } from './ui.js';
 // public/js/notif-bell.js
 
 export class NotificationSystem {
@@ -19,10 +20,11 @@ export class NotificationSystem {
             badge: { icon: '🏆', cls: 'icon-badge', label: 'Badge' },
             info: { icon: '💌', cls: 'icon-info', label: 'Info' } // ✅ AJOUTÉ pour le "Je pense à toi"
         };
-        this.init();
+
     }
 
-    init() {
+    init(username) {
+        this.STORAGE_KEY += '_' + username;
         if (!this.bell) return;
         const btn = this.bell.querySelector('.bell-btn');
 
@@ -45,7 +47,10 @@ export class NotificationSystem {
     startPolling() {
         // Vérifie immédiatement au chargement de la page, puis toutes les 15 secondes
         this.fetchPending();
-        setInterval(() => this.fetchPending(), 15000);
+        setInterval(() => { if (!document.hidden) this.fetchPending(); }, 15000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) this.fetchPending();
+        });
     }
 
     async fetchPending() {
@@ -89,6 +94,10 @@ export class NotificationSystem {
     }
 
     // --- Le reste de tes méthodes reste exactement identique ---
+    badgeDebloque(label) {
+        this.push({ type: 'badge', text: 'Badge débloqué • ' + label });
+    }
+
     newChatMessage(sender, preview) {
         this.push({ type: 'chat', text: `<b>${sender}</b> a répondu dans <b>la cabane</b> : « ${preview} »`, link: '/chat' });
     }
@@ -132,10 +141,10 @@ export class NotificationSystem {
         this.list.innerHTML = all.map(n => {
             const t = this.types[n.type] || { icon: '🔔', cls: 'icon-chat' };
             return `
-            <li class="notif-item ${n.read ? '' : 'unread'}" data-id="${n.id}" data-link="${n.link || ''}">
+            <li class="notif-item ${n.read ? '' : 'unread'}" data-id="${n.id}" data-link="${escapeText(n.type)}">
             <div class="notif-icon ${t.cls}">${t.icon}</div>
             <div class="notif-content">
-            <p class="notif-text">${n.text}</p>
+            <p class="notif-text">${escapeText(n.text)}</p>
             <span class="notif-time">${this.timeAgo(n.createdAt)}</span>
             </div>
             </li>
@@ -145,7 +154,14 @@ export class NotificationSystem {
         this.list.querySelectorAll('.notif-item').forEach(el => {
             el.addEventListener('click', () => {
                 this.markRead(parseFloat(el.dataset.id));
-                if (el.dataset.link) window.location.href = el.dataset.link;
+                this.dropdown.classList.remove('open');
+                const targets = {
+                    chat: '#widget-messaging-entry', lieux: '[data-tab="tab-map"]',
+                    visiter: '#widget-places-entry', badge: '#widget-onafait-entry',
+                    question: '[data-tab="tab-question"]', info: '[data-tab="tab-think"]',
+                    humeur: '[data-tab="tab-home"]'
+                };
+                document.querySelector(targets[el.dataset.link] || '[data-tab="tab-home"]').click();
             });
         });
     }

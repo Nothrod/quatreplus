@@ -9,6 +9,7 @@ export function initMood() {
     const otherMoodEmoji = document.getElementById('other-mood-emoji');
     const otherNameEl = document.getElementById('other-name');
 
+    document.querySelector('[data-tab="tab-home"]').addEventListener('click', loadMoods);
     let currentMood = '💭';
 
     function extractMoodDisplay(moodData) {

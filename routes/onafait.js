@@ -36,7 +36,8 @@ router.get('/list', checkAuth, (req, res) => {
 
 router.post('/toggle', checkAuth, (req, res) => {
     try {
-        const { id, completed } = req.body;
+        const { id, completed } = req.body || {};
+        if (typeof completed !== 'boolean') return res.status(400).json({ error: 'État invalide' });
         const currentUser = req.currentUser;
         const otherUser = currentUser === 'marc' ? 'blandine' : 'marc';
         const displayName = currentUser === 'marc' ? 'Marc' : 'Blandine';
@@ -56,7 +57,9 @@ router.post('/toggle', checkAuth, (req, res) => {
 
         const updatePoints = (user, multiplier) => {
             if (!user.friendshipLevel) user.friendshipLevel = 3.5;
-            user.friendshipLevel = Math.min(4.0, roundLevel(user.friendshipLevel + (item.points * multiplier)));
+            user.friendshipLevel = Math.max(3.5, Math.min(4, roundLevel(user.friendshipLevel + item.points * multiplier)));
+            if (user.friendshipLevel < 4) user.reached4PlusAt = null;
+            else user.reached4PlusAt ||= new Date().toISOString();
             user.updatedBy = 'system';
         };
 
@@ -78,7 +81,7 @@ router.post('/toggle', checkAuth, (req, res) => {
                                                            createdAt: Date.now()
                 });
             }
-        } else {
+        } else if (currentUserData.completedOnAFait.includes(id)) {
             currentUserData.completedOnAFait = currentUserData.completedOnAFait.filter(itemId => itemId !== id);
             updatePoints(currentUserData, -1);
             updatePoints(otherUserData, -1);
@@ -87,9 +90,10 @@ router.post('/toggle', checkAuth, (req, res) => {
         // ➕ 3. SAUVEGARDE GLOBALE
         saveStore(users);
 
-        const displayLevel = Math.min(4.0, Math.floor(currentUserData.friendshipLevel * 10) / 10);
+        const level = currentUserData.friendshipLevel ?? 3.5;
+        const displayLevel = Math.min(4.0, Math.floor(level * 10) / 10);
 
-        res.json({ success: true, newLevel: currentUserData.friendshipLevel, displayLevel });
+        res.json({ success: true, newLevel: level, displayLevel });
     } catch (err) {
         console.error('❌ Erreur dans POST /api/onafait/toggle:', err);
         res.status(500).json({ error: 'Erreur serveur' });

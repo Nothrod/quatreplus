@@ -1,7 +1,8 @@
+const replaceFile = require('../store/write');
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const sharp = require('sharp');
+const photo = require('../store/photo');
 const fs = require('fs');
 const path = require('path');
 
@@ -14,7 +15,7 @@ const checkAuth = (req, res, next) => {
 // Configuration de multer
 const upload = multer({
     storage: multer.memoryStorage(),
-                      limits: { fileSize: 10 * 1024 * 1024 } // 10 Mo max par fichier
+                      limits: { files: 15, fileSize: 10 * 1024 * 1024 } // 10 Mo max par fichier
 });
 
 // ✅ SOLUTION BULLETPROOF : Accepte à la fois 'images' (pluriel) et 'image' (singulier)
@@ -26,7 +27,7 @@ const uploadMiddleware = upload.fields([
 const galleryDataPath = path.join(__dirname, '../data/gallery.json');
 const uploadDir = path.join(__dirname, '../public/images/gallery');
 
-if (!fs.existsSync(galleryDataPath)) fs.writeFileSync(galleryDataPath, JSON.stringify([]));
+if (!fs.existsSync(galleryDataPath)) replaceFile(galleryDataPath, JSON.stringify([]));
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 router.get('/list', checkAuth, (req, res) => {
@@ -40,6 +41,7 @@ router.get('/list', checkAuth, (req, res) => {
 });
 
 router.post('/upload', checkAuth, uploadMiddleware, async (req, res) => {
+    const written = [];
     try {
         // Récupère les fichiers, qu'ils soient arrivés sous 'images' ou 'image'
         const filesToProcess = req.files?.images || (req.files?.image ? [req.files.image[0]] : []);
@@ -48,7 +50,7 @@ router.post('/upload', checkAuth, uploadMiddleware, async (req, res) => {
             return res.status(400).json({ error: 'Aucun fichier fourni' });
         }
 
-        const data = JSON.parse(fs.readFileSync(galleryDataPath, 'utf8'));
+
         const newImages = [];
 
         // Traitement de chaque image
@@ -56,8 +58,9 @@ router.post('/upload', checkAuth, uploadMiddleware, async (req, res) => {
             const filename = `gallery_${Date.now()}_${Math.random().toString(36).substring(7)}.webp`;
             const outputPath = path.join(uploadDir, filename);
 
-            await sharp(file.buffer)
-            .resize(1920, 1920, { fit: 'inside', withoutEnlargement: true })
+            const image = await photo(file.buffer);
+            written.push(outputPath);
+            await image
             .webp({ quality: 80, effort: 6 })
             .toFile(outputPath);
 
@@ -72,11 +75,14 @@ router.post('/upload', checkAuth, uploadMiddleware, async (req, res) => {
         }
 
         // Ajoute les nouvelles images au début du tableau
+        const data = JSON.parse(fs.readFileSync(galleryDataPath, 'utf8'));
         const updatedData = [...newImages, ...data];
-        fs.writeFileSync(galleryDataPath, JSON.stringify(updatedData, null, 2));
+        replaceFile(galleryDataPath, JSON.stringify(updatedData, null, 2));
 
         res.json({ success: true, count: newImages.length, images: newImages });
     } catch (err) {
+        for (const file of written) fs.rmSync(file, { force: true });
+        if (err.status === 400) return res.status(400).json({ error: 'Photo invalide ou trop grande' });
         console.error('❌ Erreur POST /api/gallery/upload:', err);
         res.status(500).json({ error: 'Erreur lors de la compression' });
     }

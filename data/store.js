@@ -1,3 +1,4 @@
+const replaceFile = require('../store/write');
 // data/store.js
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +14,7 @@ if (!fs.existsSync(dataDir)) {
 const defaultData = {
     marc: {
         username: 'marc',
-        password: bcrypt.hashSync(process.env.MARC_PASSWORD || 'marc123', 10),
+        password: null,
         profile: {
             name: 'Marc',
             avatar: '/images/marc.jpg',
@@ -33,7 +34,7 @@ const defaultData = {
     },
     blandine: {
         username: 'blandine',
-        password: bcrypt.hashSync(process.env.BLANDINE_PASSWORD || 'blandine123', 10),
+        password: null,
         profile: {
             name: 'Blandine',
             avatar: '/images/blandine.jpg',
@@ -75,10 +76,17 @@ function loadStore() {
 }
 
 function saveStore(data) {
-    fs.writeFileSync(storePath, JSON.stringify(data, null, 2));
+    replaceFile(storePath, JSON.stringify(data, null, 2));
 }
 
 const users = loadStore();
 
-// ✅ On exporte bien saveStore
+// Les secrets fournis localement remplacent aussi les anciennes valeurs enregistrées.
+for (const [name, account] of Object.entries(users)) {
+    const variable = name.toUpperCase() + '_PASSWORD';
+    const password = process.env[variable];
+    if (password) account.password = bcrypt.hashSync(password, 10);
+    if (!account.password) throw new Error(variable + ' requis au premier démarrage');
+}
+
 module.exports = { users, saveStore };

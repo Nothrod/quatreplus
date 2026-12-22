@@ -1,7 +1,6 @@
 // public/js/musicwidget.js
 
 export function initMusicWidget() {
-    console.log("🚀 initMusicWidget() a été appelé !");
 
     // === 1. Récupération des éléments HTML (avec vérification) ===
     const musicTitle = document.getElementById('music-title');
@@ -24,10 +23,8 @@ export function initMusicWidget() {
     // === 2. Charger la musique de L'AUTRE (Accueil) ===
     async function loadOtherMusic() {
         try {
-            console.log("📡 Appel API : /api/music");
             const res = await fetch('/api/music', { credentials: 'include' }); // ✨ Ajouté pour la cohérence des sessions
             const data = await res.json();
-            console.log("📦 Réponse API (autre) :", data);
 
             if (data.title && data.artist) {
                 // ✨ CAS : Il y a une musique
@@ -36,7 +33,7 @@ export function initMusicWidget() {
 
                 musicArtist.textContent = data.artist;
 
-                if (data.url) {
+                if (/^https?:\/\//i.test(data.url)) {
                     musicLink.href = data.url;
                     musicLink.style.display = 'inline-flex';
                 } else {
@@ -47,7 +44,6 @@ export function initMusicWidget() {
                 musicAuthor.textContent = '';
             } else {
                 // ✨ CAS : Il n'y a PAS de musique
-                console.log("ℹ️ Aucune musique de l'autre à afficher.");
                 musicTitle.textContent = '';
                 musicTitle.setAttribute('data-empty', 'true');
                 musicArtist.textContent = '';
@@ -62,10 +58,8 @@ export function initMusicWidget() {
     // === 3. Charger MA musique (Onglet Moi) ===
     async function loadMyMusic() {
         try {
-            console.log("📡 Appel API : /api/music/mine");
             const res = await fetch('/api/music/mine', { credentials: 'include' }); // ✨ Ajouté
             const data = await res.json();
-            console.log("📦 Réponse API (moi) :", data);
 
             if (data.title && data.artist) {
                 if (titleInput) titleInput.value = data.title;

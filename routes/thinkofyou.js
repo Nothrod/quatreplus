@@ -67,7 +67,8 @@ router.post('/send', checkAuth, (req, res) => {
         const previousStreak = currentUserData.thinkOfYou.streak;
         currentUserData.thinkOfYou.total += 1;
 
-        const yesterdayParis = getParisDateString(Date.now() - (24 * 60 * 60 * 1000));
+        const yesterdayParis = new Date(Date.parse(todayParis + 'T00:00:00Z') - 86400000)
+            .toISOString().slice(0, 10);
         if (lastSentDate === yesterdayParis) {
             currentUserData.thinkOfYou.streak += 1;
         } else {
@@ -85,12 +86,7 @@ router.post('/send', checkAuth, (req, res) => {
                                                 createdAt: Date.now()
         });
 
-        try {
-            saveStore(users);
-            console.log(`💌 [SEND] "Je pense à toi" envoyé de ${req.currentUser} à ${otherUsername}`);
-        } catch (saveErr) {
-            console.error('❌ Échec de la sauvegarde (send):', saveErr);
-        }
+        saveStore(users);
 
         res.json({
             success: true,
@@ -107,9 +103,7 @@ router.post('/reset', checkAuth, (req, res) => {
         const currentUserData = users[req.currentUser];
         if (currentUserData && currentUserData.thinkOfYou) {
             currentUserData.thinkOfYou = { total: 0, streak: 0, lastSent: null, history: [] };
-            currentUserData.pendingNotifications = [];
-
-            try { saveStore(users); } catch (e) { console.error('❌ Échec sauvegarde (reset):', e); }
+            saveStore(users);
         }
         res.json({ success: true });
     } catch (err) {

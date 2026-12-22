@@ -1,20 +1,21 @@
 const express = require('express');
-const fs = require('fs').promises;
+const fs = require('fs');
+const replaceFile = require('../store/write');
 const path = require('path');
 const router = express.Router();
 
 const MUSIC_FILE = path.join(__dirname, '..', 'data', 'music.json');
 
-async function ensureMusicFileExists() {
+function ensureMusicFileExists() {
     try {
-        await fs.access(MUSIC_FILE);
+        fs.accessSync(MUSIC_FILE);
     } catch {
         const defaultData = {
             marc: { title: '', artist: '', url: '', updatedAt: null },
             blandine: { title: '', artist: '', url: '', updatedAt: null }
         };
-        await fs.mkdir(path.dirname(MUSIC_FILE), { recursive: true });
-        await fs.writeFile(MUSIC_FILE, JSON.stringify(defaultData, null, 2));
+        fs.mkdirSync(path.dirname(MUSIC_FILE), { recursive: true });
+        replaceFile(MUSIC_FILE, JSON.stringify(defaultData, null, 2));
     }
 }
 
@@ -27,7 +28,6 @@ function checkSession(req, res, next) {
     const username = req.session.user.username;
     if (!username) {
         console.error("⚠️ ERREUR SESSION : L'objet user existe, mais 'username' est manquant !");
-        console.log("🔍 Contenu de req.session.user :", req.session.user);
         return res.status(400).json({ error: 'Session invalide : nom d utilisateur manquant' });
     }
 
@@ -38,8 +38,8 @@ function checkSession(req, res, next) {
 // GET /api/music - Récupérer la musique de L'AUTRE
 router.get('/', checkSession, async (req, res) => {
     try {
-        await ensureMusicFileExists();
-        const data = await fs.readFile(MUSIC_FILE, 'utf8');
+        ensureMusicFileExists();
+        const data = fs.readFileSync(MUSIC_FILE, 'utf8');
         const musicData = JSON.parse(data);
 
         const otherUser = req.currentUser === 'marc' ? 'blandine' : 'marc';
@@ -61,8 +61,8 @@ router.get('/', checkSession, async (req, res) => {
 // GET /api/music/mine - Récupérer SA propre musique
 router.get('/mine', checkSession, async (req, res) => {
     try {
-        await ensureMusicFileExists();
-        const data = await fs.readFile(MUSIC_FILE, 'utf8');
+        ensureMusicFileExists();
+        const data = fs.readFileSync(MUSIC_FILE, 'utf8');
         const musicData = JSON.parse(data);
 
         const myMusic = musicData[req.currentUser] || {};
@@ -83,15 +83,15 @@ router.get('/mine', checkSession, async (req, res) => {
 router.post('/', checkSession, async (req, res) => {
     try {
         const { title, artist, url } = req.body;
-        if (!title || !artist) {
+        if (typeof title !== 'string' || !title.trim() || typeof artist !== 'string' || !artist.trim() ||
+            (url && (typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())))) {
             return res.status(400).json({ error: 'Titre et artiste requis' });
         }
 
-        await ensureMusicFileExists();
-        const data = await fs.readFile(MUSIC_FILE, 'utf8');
+        ensureMusicFileExists();
+        const data = fs.readFileSync(MUSIC_FILE, 'utf8');
         const musicData = JSON.parse(data);
 
-        console.log(`💾 SAUVEGARDE : ${req.currentUser} enregistre "${title}" de "${artist}"`);
 
         musicData[req.currentUser] = {
             title: title.trim(),
@@ -100,7 +100,7 @@ router.post('/', checkSession, async (req, res) => {
             updatedAt: new Date().toISOString()
         };
 
-        await fs.writeFile(MUSIC_FILE, JSON.stringify(musicData, null, 2));
+        replaceFile(MUSIC_FILE, JSON.stringify(musicData, null, 2));
 
         res.json({ success: true, message: 'Musique sauvegardée' });
     } catch (err) {

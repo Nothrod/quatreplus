@@ -1,3 +1,4 @@
+const replaceFile = require('../store/write');
 // routes/notifications.js
 const express = require('express');
 const router = express.Router();
@@ -7,7 +8,8 @@ const path = require('path');
 const { users, saveStore } = require('../data/store');
 
 // Configuration VAPID
-webpush.setVapidDetails(
+const pushEnabled = Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
+if (pushEnabled) webpush.setVapidDetails(
     process.env.VAPID_EMAIL || 'mailto:test@example.com',
     process.env.VAPID_PUBLIC_KEY,
     process.env.VAPID_PRIVATE_KEY
@@ -26,12 +28,12 @@ function loadSubscriptions() {
 
 // Sauvegarder les subscriptions
 function saveSubscriptions(subs) {
-    fs.writeFileSync(subscriptionsPath, JSON.stringify(subs, null, 2));
+    replaceFile(subscriptionsPath, JSON.stringify(subs, null, 2));
 }
 
 // Renvoyer la clé publique VAPID au frontend
 router.get('/vapidPublicKey', (req, res) => {
-    res.json({ publicKey: process.env.VAPID_PUBLIC_KEY });
+    res.json({ publicKey: pushEnabled ? process.env.VAPID_PUBLIC_KEY : null });
 });
 
 // Enregistrer une subscription push
@@ -129,8 +131,10 @@ router.get('/pending', (req, res) => {
     const notifications = userData.pendingNotifications || [];
 
     // On vide le tableau car les notifs sont "livrées" au frontend
-    userData.pendingNotifications = [];
-    saveStore(users);
+    if (notifications.length) {
+        userData.pendingNotifications = [];
+        saveStore(users);
+    }
 
     res.json({ notifications });
 });
@@ -140,6 +144,7 @@ router.post('/test', (req, res) => {
     if (!req.session.user || !req.session.user.username) return res.status(401).json({ error: 'Non connecté' });
 
     // ✅ CORRECTION : Utiliser .username pour la comparaison
+    const { type, text, link } = req.body || {};
     const currentUsername = req.session.user.username;
     const otherUser = currentUsername === 'marc' ? 'blandine' : 'marc';
 

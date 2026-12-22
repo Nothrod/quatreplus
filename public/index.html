@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
     <title>Quatre+</title>
     <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="/leaflet/leaflet.css" />
+    <script src="/leaflet/leaflet.js"></script>
 </head>
 <body>
     <div id="app">
@@ -16,10 +16,10 @@
             <h1>Quatre+</h1>
             <p class="subtitle">Espace privé</p>
             <form id="login-form">
-                <input type="text" id="username" placeholder="Pseudo (Marc ou Blandine)" required autocomplete="username">
-                <input type="password" id="password" placeholder="Mot de passe" required autocomplete="current-password">
+                <input type="text" id="username" aria-label="Pseudo" placeholder="Pseudo" required autocomplete="username">
+                <input type="password" id="password" aria-label="Mot de passe" placeholder="Mot de passe" required autocomplete="current-password">
                 <button type="submit" class="btn-primary">Entrer</button>
-                <p id="login-error" class="error-message"></p>
+                <p id="login-error" role="status" class="error-message"></p>
             </form>
         </div>
 
@@ -54,13 +54,14 @@
                             <img id="shared-photo" alt="Photo partagée" onerror="this.style.display='none'; document.getElementById('photo-fallback').style.display='flex';">
                             <div id="photo-fallback" class="photo-fallback"><span class="fallback-icon">📷</span></div>
                             <label for="photo-upload" class="photo-change-btn" title="Changer la photo"><span>✏️</span><input type="file" id="photo-upload" accept="image/*" hidden></label>
-                            <button class="photo-expand-btn" id="photo-expand-btn" title="Voir en grand"><span>🔍</span></button>
+                            <button class="photo-expand-btn" id="photo-expand-btn" disabled title="Voir en grand"><span>🔍</span></button>
                             <div class="photo-author-text" id="photo-author"></div>
                         </div>
 
                         <div class="widget-card widget-friendship-level" id="friendship-widget">
                             <div class="friendship-level-display">
-                                <div class="friendship-level-value"><span class="level-number" id="friendship-level">3.5</span><span class="level-plus">+</span></div>
+                                <span class="friendship-level-label" id="friendship-level-label">Niveau d’amitié</span>
+                                <div class="friendship-level-value"><span class="level-number" id="friendship-level">3.5</span><span class="level-plus" id="friendship-level-unit">+</span></div>
                                 <div class="friendship-progress"><div class="progress-bar" id="friendship-progress-bar"></div></div>
                             </div>
                             <div class="friendship-status" id="friendship-status">
@@ -70,7 +71,7 @@
                         </div>
 
                         <div class="widget-card widget-think-compact" id="think-widget">
-                            <button id="think-btn" class="think-btn-compact">
+                            <button id="think-btn" disabled class="think-btn-compact">
                                 <span class="think-icon">💗</span>
                                 <div class="think-content"><span class="think-text">Je pense à toi</span><span class="think-subtitle" id="think-subtitle">Envoie un petit coucou</span></div>
                             </button>
@@ -112,11 +113,12 @@
                                 <span class="countdown-label" id="rdv-label">Aucun RDV prévu</span>
                                 <span id="rdv-total-badge" class="rdv-badge" style="display: none;">0 RDV</span>
                             </div>
-                            <button id="open-rdv-manager-btn" class="btn-primary" style="margin-top: 12px; width: 100%;">📅 Gérer les RDV</button>
+                            <button id="open-rdv-manager-btn" class="btn-primary" style="margin-top: 12px; width: 100%;">Gérer les RDV</button>
                         </div>
 
                         <div class="widget-card clickable-widget" id="widget-places-entry" style="cursor: pointer;">
                             <div class="widget-header"><h3>🗺️ Lieux à visiter</h3></div>
+                            <div class="widget-content"><div style="font-size: 2.5rem">📍</div><small>Nos idées de sorties</small></div>
                         </div>
 
                         <div class="widget-card clickable-widget" id="widget-messaging-entry" style="cursor: pointer;">
@@ -255,7 +257,7 @@
                         <span id="question-category-badge" class="category-badge">...</span>
                         <p class="question-text" id="current-question-text">Chargement...</p>
                         <div id="answer-form-container">
-                            <textarea id="my-answer-input" rows="3" placeholder="Ta réponse..."></textarea>
+                            <textarea id="my-answer-input" maxlength="5000" rows="3" placeholder="Ta réponse..."></textarea>
                             <button id="submit-answer-btn" class="btn-primary">Envoyer ma réponse 💌</button>
                         </div>
                         <div id="waiting-message" style="display: none; text-align: center; color: var(--primary); font-style: italic; margin-top: 15px;">En attente de la réponse de l'autre... 💭</div>
@@ -332,7 +334,7 @@
                 <!-- Modales (inchangées, conservées pour la complétude) -->
                 <div id="place-modal" class="modal">
                     <div class="modal-content">
-                        <span class="modal-close" id="close-place-modal">&times;</span>
+                        <span aria-label="Fermer" class="modal-close" id="close-place-modal">&times;</span>
                         <h3 id="modal-title">Ajouter un lieu</h3>
                         <form id="place-form">
                             <input type="hidden" id="place-id">
@@ -365,7 +367,7 @@
 
                 <div id="rdv-manager-modal" class="modal-overlay">
                     <div class="modal-content rdv-manager-content">
-                        <button class="modal-close" id="rdv-manager-close">✕</button>
+                        <button aria-label="Fermer" class="modal-close" id="rdv-manager-close">✕</button>
                         <h3>📅 Nos Rendez-vous</h3>
                         <div id="rdv-list-container-modal" class="rdv-list-container"></div>
                         <button id="add-new-rdv-btn" class="btn-primary" style="width: 100%; margin-top: 15px;">➕ Ajouter un nouveau RDV</button>
@@ -374,7 +376,7 @@
 
                 <div id="rdv-form-modal" class="modal-overlay">
                     <div class="modal-content">
-                        <button class="modal-close" id="rdv-form-close">✕</button>
+                        <button aria-label="Fermer" class="modal-close" id="rdv-form-close">✕</button>
                         <h3 id="rdv-form-title">Ajouter un RDV</h3>
                         <form id="rdv-form">
                             <input type="hidden" id="rdv-id">
@@ -391,7 +393,7 @@
 
                 <div id="memory-modal" class="modal-overlay">
                     <div class="modal-content">
-                        <button class="modal-close" id="memory-modal-close">✕</button>
+                        <button aria-label="Fermer" class="modal-close" id="memory-modal-close">✕</button>
                         <h3 id="memory-modal-title">Ajouter un souvenir</h3>
                         <form id="memory-form">
                             <input type="hidden" id="memory-id">
@@ -416,30 +418,14 @@
                     </div>
                 </div>
 
-                <div id="rdv-modal" class="modal-overlay">
-                    <div class="modal-content">
-                        <button class="modal-close" id="rdv-modal-close">✕</button>
-                        <h3>📅 Prochain Rendez-vous</h3>
-                        <form id="rdv-form">
-                            <label style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600;">Titre</label>
-                            <input type="text" id="rdv-title-input" placeholder="Ex: Dîner au resto" required>
-                            <label style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600; margin-top: 10px; display: block;">Date et heure</label>
-                            <input type="datetime-local" id="rdv-date-input" required>
-                            <label style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600; margin-top: 10px; display: block;">Lieu (optionnel)</label>
-                            <input type="text" id="rdv-location-input" placeholder="Ex: Paris, Le Marais">
-                            <button type="submit" class="btn-primary" style="margin-top: 15px; width: 100%;">Enregistrer le RDV</button>
-                        </form>
-                    </div>
-                </div>
-
                 <div id="messaging-modal" class="modal-overlay">
                     <div class="modal-content messaging-content">
-                        <button class="modal-close" id="messaging-close">✕</button>
+                        <button aria-label="Fermer" class="modal-close" id="messaging-close">✕</button>
                         <h3>💌 La Cabane</h3>
                         <div id="messaging-history" class="messaging-history"><p class="empty-msg">Chargement des messages...</p></div>
                         <div class="messaging-input-area">
                             <div class="message-input-wrapper">
-                                <textarea id="message-input" placeholder="Écris un petit mot..." rows="2"></textarea>
+                                <textarea id="message-input" maxlength="1000" placeholder="Écris un petit mot..." rows="2"></textarea>
                                 <button id="photo-toggle-btn" class="photo-toggle-btn" type="button" title="Ajouter une photo">📷</button>
                                 <button id="emoji-toggle-btn" class="emoji-toggle-btn" type="button" title="Ajouter un emoji">😊</button>
                                 <input type="file" id="photo-input" accept="image/*" hidden>
@@ -457,12 +443,12 @@
 
                 <!-- Lightbox Galerie avec Swipe et Navigation -->
 <div id="gallery-lightbox" class="gallery-lightbox">
-    <button class="lightbox-close" id="lightbox-close">✕</button>
-    <button class="lightbox-nav lightbox-prev" id="lightbox-prev">❮</button>
+    <button class="lightbox-close" id="lightbox-close" aria-label="Fermer">✕</button>
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Précédente">❮</button>
 
     <img id="lightbox-img" src="" alt="Photo en grand">
 
-    <button class="lightbox-nav lightbox-next" id="lightbox-next">❯</button>
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Suivante">❯</button>
     <div class="lightbox-counter" id="lightbox-counter">1 / 1</div>
 </div>
 
@@ -478,6 +464,21 @@
         </div>
     </div>
 
+    <dialog id="think-popup" class="notice">
+        <h3>💗 Je pense à toi</h3>
+        <p>Tu as reçu une pensée.</p>
+        <form method="dialog"><button class="btn-primary">Merci !</button></form>
+    </dialog>
+    <dialog id="friendship-validation-popup" class="notice">
+        <h3>Niveau d’amitié</h3>
+        <p id="popup-text"></p>
+        <button id="popup-accept-btn" class="btn-primary">Accepter</button>
+        <button id="popup-reject-btn" class="btn-secondary">Refuser</button>
+    </dialog>
+    <dialog id="photo-viewer" aria-label="Photo en grand">
+        <button type="button" aria-label="Fermer">×</button>
+        <img alt="Photo agrandie">
+    </dialog>
     <script type="module" src="/js/places.js"></script>
     <script type="module" src="/js/app.js"></script>
     <script type="module" src="/js/gallery.js"></script> <!-- NOUVEAU -->

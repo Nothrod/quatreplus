@@ -1,8 +1,9 @@
+const replaceFile = require('../store/write');
 const express = require('express');
 const router = express.Router();
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+const { keyFor, encrypt, decrypt } = require('../store/secure');
 
 // ➕ 1. IMPORT DU STORE GLOBAL POUR LES NOTIFICATIONS
 const { users, saveStore } = require('../data/store');
@@ -19,75 +20,33 @@ if (!fs.existsSync(dataDir)) {
 // ==========================================
 // 🔐 CHIFFREMENT AES-256-GCM
 // ==========================================
-function getKey() {
-    if (process.env.MESSAGE_SECRET) {
-        return crypto.createHash('sha256').update(process.env.MESSAGE_SECRET).digest();
+const encryptData = value => encrypt(value, keyFor(keyPath, process.env.MESSAGE_SECRET, true));
+const decryptData = value => decrypt(value, keyFor(keyPath, process.env.MESSAGE_SECRET));
+
+function readData(file, fallback) {
+    if (!fs.existsSync(file)) return fallback;
+    const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const data = raw?.encrypted ? decryptData(raw) : raw;
+    if (!data || typeof data !== 'object' || Array.isArray(data) !== Array.isArray(fallback)) {
+        throw new Error('Format de messagerie inconnu');
     }
-    if (fs.existsSync(keyPath)) {
-        return Buffer.from(fs.readFileSync(keyPath, 'utf8').trim(), 'hex');
-    }
-    const newKey = crypto.randomBytes(32);
-    fs.writeFileSync(keyPath, newKey.toString('hex'), { mode: 0o600 });
-    return newKey;
+    return data;
 }
 
-function encryptData(obj) {
-    const key = getKey();
-    const iv = crypto.randomBytes(12);
-    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-    const enc = Buffer.concat([cipher.update(JSON.stringify(obj), 'utf8'), cipher.final()]);
-    return {
-        encrypted: true,
-        iv: iv.toString('base64'),
-        tag: cipher.getAuthTag().toString('base64'),
-        data: enc.toString('base64')
-    };
-}
-
-function decryptData(payload) {
-    const key = getKey();
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(payload.iv, 'base64'));
-    decipher.setAuthTag(Buffer.from(payload.tag, 'base64'));
-    const dec = Buffer.concat([decipher.update(Buffer.from(payload.data, 'base64')), decipher.final()]);
-    return JSON.parse(dec.toString('utf8'));
-}
-
-// ==========================================
-// LECTURE / ÉCRITURE (chiffrées)
-// ==========================================
 function getMessages() {
-    if (fs.existsSync(messagesPath)) {
-        try {
-            const raw = JSON.parse(fs.readFileSync(messagesPath, 'utf8'));
-            if (raw && raw.encrypted) return decryptData(raw);
-            return Array.isArray(raw) ? raw : [];
-        } catch (e) {
-            console.error('Erreur lecture messages:', e);
-            return [];
-        }
-    }
-    return [];
+    return readData(messagesPath, []);
 }
 
 function saveMessages(messages) {
-    fs.writeFileSync(messagesPath, JSON.stringify(encryptData(messages), null, 2));
+    replaceFile(messagesPath, JSON.stringify(encryptData(messages), null, 2));
 }
 
 function getMeta() {
-    if (fs.existsSync(metaPath)) {
-        try {
-            const raw = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-            if (raw && raw.encrypted) return decryptData(raw);
-            return (raw && typeof raw === 'object') ? raw : {};
-        } catch (e) {
-            return {};
-        }
-    }
-    return {};
+    return readData(metaPath, {});
 }
 
 function saveMeta(meta) {
-    fs.writeFileSync(metaPath, JSON.stringify(encryptData(meta), null, 2));
+    replaceFile(metaPath, JSON.stringify(encryptData(meta), null, 2));
 }
 
 // ==========================================
@@ -142,7 +101,10 @@ router.post('/', (req, res) => {
 
     const userNameRaw = getUserName(req.session.user);
     const userName = userNameRaw.toLowerCase(); // 'marc' ou 'blandine'
-    const { text, photo } = req.body; // 🆕 Récupération de la photo
+    const { text = '', photo } = req.body || {};
+    if (typeof text !== 'string' || (photo != null && typeof photo !== 'string')) {
+        return res.status(400).json({ error: 'Message invalide' });
+    } // 🆕 Récupération de la photo
 
     // 🆕 Validation : il faut au moins du texte OU une photo
     if ((!text || !text.trim()) && !photo) {
@@ -152,13 +114,13 @@ router.post('/', (req, res) => {
     let cleanText = '';
     if (text) {
         if (text.length > 1000) return res.status(400).json({ error: 'Message trop long (max 1000 caractères)' });
-        cleanText = text.replace(/<[^>]*>/g, '').trim();
+        cleanText = text.trim();
     }
 
     let photoData = null;
     if (photo) {
         // 🆕 Vérification basique du format base64 image
-        if (!photo.startsWith('data:image/')) {
+        if (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo)) {
             return res.status(400).json({ error: 'Format de photo invalide' });
         }
         // 🆕 Limite de taille approx 5MB en base64 (7MB pour être large)
@@ -203,7 +165,7 @@ router.post('/', (req, res) => {
     } else if (photoData) {
         notificationText = `${displayName} t'a envoyé une photo 📷`;
     } else {
-        notificationText = `${displayName} t'a envoyé : "${cleanText.substring(0, 30)}${cleanText.length > 30 ? '...' : ''}"`;
+        notificationText = displayName + " t'a envoyé un message";
     }
 
     users[otherUser].pendingNotifications.push({
@@ -222,6 +184,10 @@ router.post('/', (req, res) => {
 router.delete('/', (req, res) => {
     if (!req.session.user) return res.status(401).json({ error: 'Non connecté' });
     saveMessages([]);
+    for (const user of Object.values(users)) {
+        user.pendingNotifications = user.pendingNotifications.filter(n => n.type !== 'chat');
+    }
+    saveStore(users);
 
     // Optionnel : vider aussi les notifications de chat si tu le souhaites
     res.json({ success: true });

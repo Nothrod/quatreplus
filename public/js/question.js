@@ -1,3 +1,4 @@
+import { escapeText } from './ui.js';
 // ➕ 1. IMPORT DU SYSTÈME DE NOTIFICATION (Active le polling en arrière-plan)
 import { notifSystem } from './notif-bell.js';
 
@@ -86,8 +87,8 @@ export function initQuestion(userData) {
                 waitingMsg.innerHTML = `
                 <div style="margin-bottom: 10px;">Vous avez tous les deux répondu ! 🎉</div>
                 <div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 12px; margin: 10px 0; text-align: left; font-weight: normal; font-size: 1rem;">
-                <div style="margin-bottom: 8px;"><strong>Marc :</strong> ${q.marc_answer || '...'}</div>
-                <div><strong>Blandine :</strong> ${q.blandine_answer || '...'}</div>
+                <div style="margin-bottom: 8px;"><strong>Marc :</strong> ${escapeText(q.marc_answer || '...')}</div>
+                <div><strong>Blandine :</strong> ${escapeText(q.blandine_answer || '...')}</div>
                 </div>
                 <div style="margin-top: 10px; font-size: 0.95rem; color: #a0aec0;">Rendez-vous demain pour une nouvelle question 🌙</div>
                 `;
@@ -124,8 +125,8 @@ export function initQuestion(userData) {
 
         historyList.innerHTML = filteredHistory.map(q => {
             const catInfo = categoryLabels[q.category] || { label: q.category, class: 'badge-blue' };
-            const marcAns = q.marc_answer ? `<p><strong>Marc :</strong> ${q.marc_answer}</p>` : '<p style="color: var(--text-secondary); font-style: italic;">Marc n\'a pas encore répondu</p>';
-            const blandineAns = q.blandine_answer ? `<p><strong>Blandine :</strong> ${q.blandine_answer}</p>` : '<p style="color: var(--text-secondary); font-style: italic;">Blandine n\'a pas encore répondu</p>';
+            const marcAns = q.marc_answer ? `<p><strong>Marc :</strong> ${escapeText(q.marc_answer)}</p>` : '<p style="color: var(--text-secondary); font-style: italic;">Marc n\'a pas encore répondu</p>';
+            const blandineAns = q.blandine_answer ? `<p><strong>Blandine :</strong> ${escapeText(q.blandine_answer)}</p>` : '<p style="color: var(--text-secondary); font-style: italic;">Blandine n\'a pas encore répondu</p>';
             const dateStr = new Date(q.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
             return `
@@ -134,7 +135,7 @@ export function initQuestion(userData) {
             <span class="category-badge ${catInfo.class}">${catInfo.label}</span>
             <span style="font-size: 0.85rem; color: var(--text-secondary);">📅 ${dateStr}</span>
             </div>
-            <p style="font-weight: 600; margin-bottom: 12px; font-size: 1.05rem;">"${q.text}"</p>
+            <p style="font-weight: 600; margin-bottom: 12px; font-size: 1.05rem;">"${escapeText(q.text)}"</p>
             <div style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; margin-bottom: 8px;">
             ${marcAns}
             </div>
@@ -175,6 +176,7 @@ export function initQuestion(userData) {
 
                 const data = await res.json();
                 if (data.success) loadData();
+                else alert(data.error || 'Réponse non enregistrée');
             } catch (err) {
                 console.error(err);
                 alert("Erreur de connexion au serveur");
@@ -185,5 +187,6 @@ export function initQuestion(userData) {
         });
     }
 
+    document.querySelector('[data-tab="tab-question"]').addEventListener('click', loadData);
     loadData();
 }

@@ -1,5 +1,15 @@
 const express = require('express');
 const router = express.Router();
+router.use((req, res, next) => {
+    if (!['POST', 'PUT'].includes(req.method)) return next();
+    const { title: label, lat, lng } = req.body || {};
+    const valid = (value, limit) => ['string', 'number'].includes(typeof value) &&
+        String(value).trim() && Math.abs(Number(value)) <= limit;
+    if (typeof label !== 'string' || !label.trim() || !valid(lat, 90) || !valid(lng, 180)) {
+        return res.status(400).json({ error: 'Nom ou coordonnées invalides' });
+    }
+    next();
+});
 const { users, saveStore } = require('../data/store');
 
 // Récupérer tous les souvenirs
@@ -13,7 +23,7 @@ router.get('/memories', (req, res) => {
 router.post('/memories', (req, res) => {
     if (!req.session.user) return res.status(401).json({ error: 'Non connecté' });
 
-    const currentUser = req.session.user; // 'marc' ou 'blandine'
+    const currentUser = req.session.user.username; // 'marc' ou 'blandine'
     const otherUser = currentUser === 'marc' ? 'blandine' : 'marc';
     const displayName = currentUser === 'marc' ? 'Marc' : 'Blandine';
 
@@ -55,7 +65,7 @@ router.post('/memories', (req, res) => {
 router.put('/memories/:id', (req, res) => {
     if (!req.session.user) return res.status(401).json({ error: 'Non connecté' });
 
-    const memory = users.marc.memories.find(m => m.id === req.params.id);
+    const memory = (users.marc.memories || []).find(m => m.id === req.params.id);
     if (memory) {
         Object.assign(memory, {
             title: req.body.title,
@@ -93,6 +103,7 @@ router.get('/search-address', async (req, res) => {
         const response = await fetch(
             `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5`,
                                      {
+                                         signal: AbortSignal.timeout(6000),
                                          headers: {
                                              'User-Agent': 'QuatrePlusServer/1.0' // Requis par Nominatim
                                          }

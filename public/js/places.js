@@ -1,17 +1,5 @@
-// ➕ 1. IMPORT DU SYSTÈME DE NOTIFICATION (Active le polling en arrière-plan)
-import { notifSystem } from './notif-bell.js';
+import { escapeText } from './ui.js';
 
-// ==========================================
-// 1. DONNÉES INITIALES (Seed)
-// ==========================================
-const initialPlaces = [
-    // ... (ton immense tableau de lieux reste exactement pareil, je l'ai raccourci ici pour la lisibilité) ...
-    { name: "Grotte des Faux Monnayeurs", lat: 47.02942420732729, lng: 6.288137211049027, type: "grotte" }
-];
-
-// ==========================================
-// 2. VARIABLES GLOBALES
-// ==========================================
 let map = null;
 let markers = {};
 let placesData = [];
@@ -51,9 +39,8 @@ async function initPlaces() {
             document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('tab-places').classList.add('active');
-            if (!map) {
-                initMap();
-            }
+            if (!map) initMap();
+            requestAnimationFrame(() => map.invalidateSize());
             loadPlaces();
         });
     }
@@ -85,17 +72,7 @@ async function loadPlaces() {
         const res = await fetch('/api/places');
         const data = await res.json();
 
-        if (!data.places || data.places.length === 0) {
-            for (const place of initialPlaces) {
-                await fetch('/api/places', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(place)
-                });
-            }
-            return loadPlaces();
-        }
-
+        if (!res.ok || !Array.isArray(data.places)) throw new Error('Liste indisponible');
         placesData = data.places;
         renderMap();
         renderChecklist();
@@ -119,10 +96,10 @@ function renderMap() {
 
         const marker = L.marker([place.lat, place.lng], { icon }).addTo(map);
         marker.bindPopup(`
-        <strong>${place.name}</strong><br>
-        <small>${emoji} ${place.type}</small><br>
-        ${place.description ? `<p>${place.description}</p>` : ''}
-        ${place.photoUrl ? `<img src="${place.photoUrl}" style="width:100%; margin-top:5px; border-radius:4px;">` : ''}
+        <strong>${escapeText(place.name)}</strong><br>
+        <small>${emoji} ${escapeText(place.type)}</small><br>
+        ${place.description ? `<p>${escapeText(place.description)}</p>` : ''}
+        ${/^https?:\/\//i.test(place.photoUrl) ? `<img src="${escapeText(place.photoUrl)}" style="width:100%; margin-top:5px; border-radius:4px;">` : ''}
         <br><button onclick="window.editPlace('${place.id}')" style="margin-top:5px; padding:4px 8px;">✏️ Modifier</button>
         `);
 
@@ -137,7 +114,7 @@ function renderMap() {
 
 function renderChecklist() {
     const container = document.getElementById('places-checklist');
-    container.innerHTML = '';
+    container.textContent = placesData.length ? '' : 'Ajoute ton premier lieu à visiter.';
 
     const sorted = [...placesData].sort((a, b) => {
         if (a.done === b.done) return a.name.localeCompare(b.name);
@@ -152,8 +129,8 @@ function renderChecklist() {
         <div class="checklist-info" onclick="window.focusPlaceOnMap('${place.id}')">
         <span class="place-emoji ${place.done ? '' : 'grayscale'}">${emoji}</span>
         <div class="place-details">
-        <strong>${place.name}</strong>
-        <small>${place.type}</small>
+        <strong>${escapeText(place.name)}</strong>
+        <small>${escapeText(place.type)}</small>
         </div>
         </div>
         <input type="checkbox" ${place.done ? 'checked' : ''} onchange="window.togglePlaceDone('${place.id}')">
@@ -234,6 +211,7 @@ async function handlePlaceSubmit(e) {
             body: JSON.stringify(payload)
         });
 
+        if (!res.ok) throw new Error('Lieu invalide');
         // ✅ SUPPRIMÉ : La notification est maintenant gérée par le serveur (routes/places.js)
         // pour assurer la synchronisation entre Marc et Blandine.
 
@@ -290,7 +268,3 @@ function setupBottomSheet() {
 // ==========================================
 initPlaces();
 setupBottomSheet();
-
-document.addEventListener('DOMContentLoaded', () => {
-    initPlaces();
-});

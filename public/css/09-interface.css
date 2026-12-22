@@ -1,0 +1,74 @@
+:root {
+    --primary-dark: #724832;
+    --primary: #886146;
+    --text: #43342d;
+    --text-secondary: #776356;
+    --error: #ac3432;
+    --line: #e9ddd3;
+    --shadow: 0 4px 14px #52331f0a;
+}
+body { height: 100dvh; background: #eee7df; }
+#app { max-width: 560px; box-shadow: 0 0 48px #6840270d; }
+.screen { padding: max(16px, env(safe-area-inset-top)) clamp(12px, 4vw, 22px) 0; }
+#login-screen { overflow-y: auto; justify-content: safe center; }
+#login-form { max-width: 360px; }
+#login-screen h1 { font-family: Georgia, serif; font-weight: 600; letter-spacing: -.05em; font-size: 3.5rem; }
+#login-screen .subtitle { margin-bottom: 28px; }
+header { gap: 6px; margin-bottom: 16px; }
+#welcome-msg { font-size: clamp(1rem, 5vw, 1.32rem); line-height: 1.2; margin-right: auto; }
+#logout-btn { padding: 8px 11px; font-size: .82rem; }
+.bell-badge[hidden] { display: none; }
+.notification-dropdown { width: min(340px, 91vw); }
+main { min-height: 0; padding-bottom: 12px; }
+.bottom-nav { position: static; padding: 6px 0 max(6px, env(safe-area-inset-bottom)); border-color: var(--line); box-shadow: none; }
+.nav-btn.active { background: #f5e9dd; color: var(--primary-dark); }
+.dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-bottom: 4px; }
+.widget-card, .widget { border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; min-width: 0; overflow-wrap: anywhere; }
+.widget-card:not(.widget-photo) { padding: clamp(10px, 3vw, 16px); }
+.widget-card .widget-content { padding: 8px 0 !important; }
+.widget-card h3 { font-size: .97rem; }
+.widget-photo { aspect-ratio: auto; min-height: 150px; }
+.widget-photo #shared-photo { position: absolute; inset: 0; }
+button, input, select, textarea { font-family: inherit; }
+input, textarea, select { min-width: 0; max-width: 100%; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .63; }
+:focus-visible { outline: 3px solid #995238; outline-offset: 2px; }
+.modal-content { max-height: 90dvh; overflow-y: auto; }
+.upload-area { display: grid; grid-template-columns: 1fr 1fr; padding: 10px; }
+#gallery-desc { grid-column: 1/-1; grid-row: 1; margin: 0 !important; }
+.upload-area button { padding: 10px 6px; font-size: .9rem; border-radius: 12px; }
+#upload-btn { background: #396452; color: white; border: 0; }
+#photo-viewer { margin: auto; background: transparent; border: none; max-width: 96vw; }
+#photo-viewer::backdrop { background: #120e0de8; }
+#photo-viewer img { display: block; max-width: 96vw; max-height: 88dvh; }
+#photo-viewer button { position: fixed; top: 16px; right: 16px; width: 44px; height: 44px; border: none; border-radius: 50%; color: white; background: #000a; font-size: 2rem; }
+@media (max-width: 370px) {
+    .dashboard-grid { gap: 8px; }
+    .nav-btn .nav-text { font-size: .66rem; }
+    #logout-btn { padding: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.notice { margin: auto; width: min(340px, 90vw); border: none; padding: 26px; border-radius: 20px; color: var(--text); text-align: center; }
+.notice::backdrop { background: #29190e80; }
+.notice p { margin: 18px 0; }
+.notice .btn-secondary { margin-top: 12px; }
+#photo-author:empty, #photo-expand-btn:disabled { display: none; }
+#think-btn { flex-direction: column; justify-content: center; gap: 6px; padding: 10px; background: #fbe4e5; box-shadow: none; border-radius: 14px; opacity: 1; }
+#think-btn::before { display: none; }
+#think-btn .think-content { align-items: center; text-align: center; }
+#think-btn .think-content span, #friendship-status .status-text { color: #854349; }
+#open-rdv-manager-btn { padding: 12px 4px; font-size: .88rem; }
+#widget-messaging-entry { grid-column: 1 / -1; flex-direction: row; gap: 20px; position: relative; }
+.dashboard-grid { grid-auto-rows: auto; }
+.widget-card:not(#widget-messaging-entry) { min-height: 150px; }
+#widget-messaging-entry .widget-content > div { display: none; }
+#widget-messaging-entry .widget-header { margin: 0; }
+input[type=checkbox] { width: auto; accent-color: var(--primary-dark); }
+.widget-content small, .widget-content p { color: var(--text-secondary) !important; }
+#think-btn #think-subtitle { color: #854349; }
+#widget-messaging-entry { flex-wrap: wrap; gap: 8px; }
+#widget-messaging-entry .widget-content { flex: 1 1 125px; }
+#music-title[data-empty] { color: var(--text-secondary); }

@@ -1,3 +1,4 @@
+import { escapeText } from './ui.js';
 export function initRdv() {
     const countdownEl = document.getElementById('rdv-countdown');
     const labelEl = document.getElementById('rdv-label');
@@ -21,11 +22,13 @@ export function initRdv() {
     async function fetchRdvs() {
         try {
             const res = await fetch('/api/rdv');
+            if (!res.ok) throw new Error();
             allRdvs = await res.json();
             updateWidget();
             renderRdvList();
         } catch (err) {
-            console.error("Erreur chargement RDV:", err);
+            labelEl.textContent = 'Agenda indisponible';
+            listContainer.textContent = 'Impossible de charger les rendez-vous.';
         }
     }
 
@@ -48,7 +51,7 @@ export function initRdv() {
         if (diff > 0) {
             const days = Math.floor(diff / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            countdownEl.textContent = `${days}j ${hours}h`;
+            countdownEl.textContent = days === 0 ? hours + ' h ' + Math.floor(diff / 60000 % 60) + ' min' : `${days}j ${hours}h`;
             labelEl.textContent = nextRdv.title || 'Prochain RDV';
         } else {
             countdownEl.textContent = '🎉';
@@ -92,8 +95,8 @@ export function initRdv() {
             return `
             <div class="rdv-list-item">
             <div class="rdv-item-info">
-            <div class="rdv-item-title">${rdv.title}</div>
-            <div class="rdv-item-desc">${rdv.location || 'Lieu non précisé'}</div>
+            <div class="rdv-item-title">${escapeText(rdv.title)}</div>
+            <div class="rdv-item-desc">${escapeText(rdv.location || 'Lieu non précisé')}</div>
             <div class="rdv-item-date">📅 ${dateStr} à ${timeStr}</div>
             </div>
             <div class="rdv-item-actions">
@@ -108,7 +111,7 @@ export function initRdv() {
 
     // 5. Gestion des Modales
     window.openRdvManager = function() {
-        renderRdvList();
+        fetchRdvs();
         managerModal.classList.add('active');
     };
 
@@ -150,7 +153,8 @@ export function initRdv() {
     window.deleteRdv = async function(id) {
         if (!confirm('Supprimer ce RDV définitivement ?')) return;
         try {
-            await fetch(`/api/rdv/${id}`, { method: 'DELETE' });
+            const result = await fetch(`/api/rdv/${id}`, { method: 'DELETE' });
+            if (!result.ok) throw new Error();
             window.closeRdvForm();
             fetchRdvs();
         } catch (err) {
@@ -158,6 +162,8 @@ export function initRdv() {
             alert('Erreur lors de la suppression');
         }
     };
+
+    deleteBtn.addEventListener('click', () => window.deleteRdv(document.getElementById('rdv-id').value));
 
     // 6. Écouteurs d'événements
     openManagerBtn.addEventListener('click', window.openRdvManager);
@@ -186,12 +192,12 @@ export function initRdv() {
             const url = id ? `/api/rdv/${id}` : '/api/rdv';
             const method = id ? 'PUT' : 'POST';
 
-            await fetch(url, {
+            const result = await fetch(url, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-
+            if (!result.ok) return alert((await result.json()).error);
             window.closeRdvForm();
             fetchRdvs();
         } catch (err) {

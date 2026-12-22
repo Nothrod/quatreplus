@@ -1,3 +1,4 @@
+import { zoomPhoto } from './ui.js';
 // ➕ 1. IMPORT DU SYSTÈME DE NOTIFICATION (Nécessaire pour que le moteur de polling s'active)
 import { notifSystem } from './notif-bell.js';
 
@@ -92,37 +93,25 @@ export function initMessaging() {
                 return;
             }
 
-            // Afficher un petit indicateur de chargement (optionnel mais sympa)
-            photoPreviewImg.src = '';
-            photoPreview.style.display = 'block';
-            photoPreview.innerHTML = '<p style="padding:10px; text-align:center; font-size:0.8rem;">Compression en cours...</p>';
-
+            selectedPhoto = null;
+            photoPreview.style.display = 'none';
+            sendBtn.disabled = photoToggleBtn.disabled = true;
             try {
-                // 🚀 Compression de l'image
-                const compressedBase64 = await compressImage(file, 800, 0.75);
-
-                selectedPhoto = compressedBase64;
-
-                // Restaurer l'affichage de l'aperçu avec l'image compressée
-                photoPreview.innerHTML = `
-                <img id="photo-preview-img" src="${compressedBase64}" alt="Aperçu">
-                <button id="remove-photo-btn" class="remove-photo-btn" type="button">×</button>
-                `;
-
-                // Réattacher l'événement au nouveau bouton de suppression
-                document.getElementById('remove-photo-btn').addEventListener('click', () => {
-                    selectedPhoto = null;
-                    photoInput.value = '';
-                    photoPreview.style.display = 'none';
-                    photoPreview.innerHTML = '';
-                });
-
-            } catch (err) {
-                console.error("Erreur de compression :", err);
-                alert("Impossible de traiter l'image.");
-                photoPreview.style.display = 'none';
+                selectedPhoto = await compressImage(file, 800, 0.75);
+                photoPreviewImg.src = selectedPhoto;
+                photoPreview.style.display = 'block';
+            } catch {
+                alert("Impossible de traiter l’image.");
                 photoInput.value = '';
+            } finally {
+                sendBtn.disabled = photoToggleBtn.disabled = false;
             }
+        });
+        removePhotoBtn.addEventListener('click', () => {
+            selectedPhoto = null;
+            photoInput.value = '';
+            photoPreview.style.display = 'none';
+            photoPreviewImg.removeAttribute('src');
         });
     }
 
@@ -131,7 +120,7 @@ export function initMessaging() {
         const text = inputField.value.trim();
         if (!text && !selectedPhoto) return; // 🆕 Permet d'envoyer une photo sans texte
 
-        sendBtn.disabled = true;
+        sendBtn.disabled = photoToggleBtn.disabled = inputField.disabled = true;
         try {
             const payload = { text: text || '' };
             if (selectedPhoto) {
@@ -143,6 +132,7 @@ export function initMessaging() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
+            if (!res.ok) return alert((await res.json()).error || 'Envoi impossible');
             if (res.ok) {
                 inputField.value = '';
                 // 🆕 Réinitialiser la photo après envoi
@@ -154,8 +144,8 @@ export function initMessaging() {
                 await loadMessages('force');
                 markAsRead();
             }
-        } catch (err) { console.error(err); }
-        finally { sendBtn.disabled = false; }
+         } catch { alert('Message non envoyé. Réessaie dans un instant.'); }
+        finally { sendBtn.disabled = photoToggleBtn.disabled = inputField.disabled = false; }
     });
 
     // ============ VIDER ============
@@ -177,6 +167,7 @@ export function initMessaging() {
     async function loadMessages(mode = 'auto') {
         try {
             const res = await fetch('/api/messaging');
+            if (!res.ok) throw new Error('Messagerie indisponible');
             const data = await res.json();
             const messages = data.messages || [];
             const latestId = messages.length ? messages[messages.length - 1].id : null;
@@ -222,6 +213,7 @@ export function initMessaging() {
 
     // ============ 🆕 TEMPS RÉEL (toutes les 10s) ============
     setInterval(() => {
+        if (document.hidden) return;
         updateUnreadBadge();
         if (modalOpen) loadMessages();
     }, 10000);
@@ -250,8 +242,8 @@ export function initMessaging() {
                 }
 
                 //  Affichage de la photo si présente
-                if (msg.photo) {
-                    html += `<img src="${msg.photo}" class="msg-photo" alt="Photo" onclick="openPhotoLightbox(this.src)" loading="lazy">`;
+                if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(msg.photo)) {
+                    html += `<img src="${msg.photo}" class="msg-photo" alt="Photo" loading="lazy">`;
                 }
 
                 html += `<div class="msg-time"> ${date} à ${time}</div>`;
@@ -267,29 +259,8 @@ export function initMessaging() {
             return p.innerHTML;
         }
 
-        // ============ 🆕 LIGHTBOX POUR PHOTOS ============
-        window.openPhotoLightbox = function(photoSrc) {
-            const lightbox = document.getElementById('photo-lightbox');
-            const img = document.getElementById('photo-lightbox-img');
-            if (lightbox && img) {
-                img.src = photoSrc;
-                lightbox.classList.add('active');
-            }
-        };
-
-        window.closePhotoLightbox = function() {
-            const lightbox = document.getElementById('photo-lightbox');
-            if (lightbox) {
-                lightbox.classList.remove('active');
-            }
-        };
-
-        // Fermer la lightbox en cliquant dessus
-        document.addEventListener('click', (e) => {
-            const lightbox = document.getElementById('photo-lightbox');
-            if (lightbox && e.target === lightbox) {
-                closePhotoLightbox();
-            }
+        historyContainer.addEventListener('click', event => {
+            if (event.target.matches('.msg-photo')) zoomPhoto(event.target.src);
         });
 
         // ============ SÉLECTEUR D'EMOJIS ============
@@ -310,7 +281,7 @@ export function initMessaging() {
             '👺','','👽','👾','','😺','😸','😹','😻','😼',
             '😽','🙀','😿','😾',''];
 
-            faceEmojis.forEach(emoji => {
+            faceEmojis.filter(Boolean).forEach(emoji => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'emoji-item';
