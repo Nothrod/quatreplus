@@ -6,18 +6,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
     <title>Quatre+</title>
     <link rel="stylesheet" href="/css/style.css">
-
-    <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
     <div id="app">
-
-        <!-- =========================================================
-             ÉCRAN 1 : CONNEXION
-             ========================================================= -->
+        <!-- ÉCRAN 1 : CONNEXION -->
         <div id="login-screen" class="screen active">
             <h1>Quatre+</h1>
             <p class="subtitle">Espace privé</p>
@@ -29,68 +23,45 @@
             </form>
         </div>
 
-        <!-- =========================================================
-             ÉCRAN 2 : APPLICATION PRINCIPALE
-             ========================================================= -->
+        <!-- ÉCRAN 2 : APPLICATION PRINCIPALE -->
         <div id="main-screen" class="screen">
-
-            <!-- Header commun à tous les onglets -->
             <header>
                 <h2 id="welcome-msg">Bonjour</h2>
                 <button id="logout-btn" class="btn-secondary">Déconnexion</button>
-                  <div class="notification-bell" id="notificationBell">
-     <button class="bell-btn" aria-label="Notifications">
-       <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
-         <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-         <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-       </svg>
-       <span class="bell-badge" id="bellBadge" hidden>0</span>
-     </button>
-     <div class="notification-dropdown" id="notificationDropdown">
-       <div class="notif-header">
-         <h4>Notifications</h4>
-         <button class="mark-read" id="markAllRead">Tout marquer lu</button>
-       </div>
-       <ul class="notif-list" id="notifList"></ul>
-     </div>
-   </div>
+                <div class="notification-bell" id="notificationBell">
+                    <button class="bell-btn" aria-label="Notifications">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span class="bell-badge" id="bellBadge" hidden>0</span>
+                    </button>
+                    <div class="notification-dropdown" id="notificationDropdown">
+                        <div class="notif-header">
+                            <h4>Notifications</h4>
+                            <button class="mark-read" id="markAllRead">Tout marquer lu</button>
+                        </div>
+                        <ul class="notif-list" id="notifList"></ul>
+                    </div>
+                </div>
             </header>
 
             <main>
-
-                <!-- =================================================
-                     ONGLET 1 : ACCUEIL (Dashboard)
-                     ================================================= -->
+                <!-- ONGLET 1 : ACCUEIL -->
                 <div id="tab-home" class="tab-content active">
                     <div class="dashboard-grid">
-
-                        <!-- WIDGET 1 : Photo partagée -->
                         <div class="widget-card widget-photo" id="dashboard-photo">
-                            <img id="shared-photo" alt="Photo partagée"
-                                 onerror="this.style.display='none'; document.getElementById('photo-fallback').style.display='flex';">
-                            <div id="photo-fallback" class="photo-fallback">
-                                <span class="fallback-icon">📷</span>
-                            </div>
-                            <label for="photo-upload" class="photo-change-btn" title="Changer la photo">
-                                <span>✏️</span>
-                                <input type="file" id="photo-upload" accept="image/*" hidden>
-                            </label>
-                            <button class="photo-expand-btn" id="photo-expand-btn" title="Voir en grand">
-                                <span>🔍</span>
-                            </button>
+                            <img id="shared-photo" alt="Photo partagée" onerror="this.style.display='none'; document.getElementById('photo-fallback').style.display='flex';">
+                            <div id="photo-fallback" class="photo-fallback"><span class="fallback-icon">📷</span></div>
+                            <label for="photo-upload" class="photo-change-btn" title="Changer la photo"><span>✏️</span><input type="file" id="photo-upload" accept="image/*" hidden></label>
+                            <button class="photo-expand-btn" id="photo-expand-btn" title="Voir en grand"><span>🔍</span></button>
                             <div class="photo-author-text" id="photo-author"></div>
                         </div>
 
-                        <!-- WIDGET 2 : Niveau d'amitié + Humeur de l'autre -->
                         <div class="widget-card widget-friendship-level" id="friendship-widget">
                             <div class="friendship-level-display">
-                                <div class="friendship-level-value">
-                                    <span class="level-number" id="friendship-level">3.5</span>
-                                    <span class="level-plus">+</span>
-                                </div>
-                                <div class="friendship-progress">
-                                    <div class="progress-bar" id="friendship-progress-bar"></div>
-                                </div>
+                                <div class="friendship-level-value"><span class="level-number" id="friendship-level">3.5</span><span class="level-plus">+</span></div>
+                                <div class="friendship-progress"><div class="progress-bar" id="friendship-progress-bar"></div></div>
                             </div>
                             <div class="friendship-status" id="friendship-status">
                                 <span class="status-icon" id="other-mood-emoji">💭</span>
@@ -98,29 +69,30 @@
                             </div>
                         </div>
 
-                        <!-- WIDGET 3 : "Je pense à toi" -->
                         <div class="widget-card widget-think-compact" id="think-widget">
                             <button id="think-btn" class="think-btn-compact">
                                 <span class="think-icon">💗</span>
-                                <div class="think-content">
-                                    <span class="think-text">Je pense à toi</span>
-                                    <span class="think-subtitle" id="think-subtitle">Envoie un petit coucou</span>
-                                </div>
+                                <div class="think-content"><span class="think-text">Je pense à toi</span><span class="think-subtitle" id="think-subtitle">Envoie un petit coucou</span></div>
                             </button>
                         </div>
 
-<!-- 4ème Widget : Point d'entrée vers "On a fait" -->
-<div class="widget-card dashboard-widget clickable-widget" id="widget-onafait-entry">
-    <div class="widget-header">
-        <h3>✅ On a fait</h3>
-    </div>
-    <div class="widget-content" style="text-align: center; padding: 15px;">
-        <div style="font-size: 2.5rem; margin-bottom: 10px;">🎯</div>
-        <p style="font-size: 0.8rem; color: #718096; margin-top: 5px;" id="onafait-dashboard-summary">Chargement...</p>
-    </div>
-</div>
+                        <div class="widget-card dashboard-widget clickable-widget" id="widget-onafait-entry">
+                            <div class="widget-header"><h3>✅ On a fait</h3></div>
+                            <div class="widget-content" style="text-align: center; padding: 15px;">
+                                <div style="font-size: 2.5rem; margin-bottom: 10px;">🎯</div>
+                                <p style="font-size: 0.8rem; color: #718096; margin-top: 5px;" id="onafait-dashboard-summary">Chargement...</p>
+                            </div>
+                        </div>
 
-                        <!-- WIDGET 5 : Musique du moment -->
+                        <!-- WIDGET POINT D'ENTRÉE GALERIE -->
+                        <div class="widget-card dashboard-widget clickable-widget" id="widget-gallery-entry">
+                            <div class="widget-header"><h3>📸 Galerie</h3></div>
+                            <div class="widget-content" style="text-align: center; padding: 15px;">
+                                <div style="font-size: 2.5rem; margin-bottom: 10px;">🖼️</div>
+                                <p style="font-size: 0.8rem; color: #718096; margin-top: 5px;">Nos souvenirs en images</p>
+                            </div>
+                        </div>
+
                         <div class="widget-card widget-music" id="music-widget">
                             <div class="music-content" id="music-content">
                                 <div class="music-info">
@@ -128,99 +100,70 @@
                                         <span class="music-track-title" id="music-title">Aucune musique</span>
                                         <span class="music-track-artist" id="music-artist">—</span>
                                     </div>
-                                    <a href="#" id="music-link" class="music-youtube-link" target="_blank" rel="noopener" style="display: none;">
-                                        <span class="youtube-icon">▶</span>
-                                        <span>Écouter</span>
-                                    </a>
+                                    <a href="#" id="music-link" class="music-youtube-link" target="_blank" rel="noopener" style="display: none;"><span class="youtube-icon">▶</span><span>Écouter</span></a>
                                 </div>
                             </div>
                             <div class="music-author" id="music-author"></div>
                         </div>
 
-                        <!-- WIDGET 6 : Compte à rebours RDV (Simplifié) -->
-<div class="widget-card widget-countdown" id="rdv-widget">
-    <div class="rdv-header-info">
-        <span class="countdown-number" id="rdv-countdown">—</span>
-        <span class="countdown-label" id="rdv-label">Aucun RDV prévu</span>
-        <span id="rdv-total-badge" class="rdv-badge" style="display: none;">0 RDV</span>
-    </div>
-    <button id="open-rdv-manager-btn" class="btn-primary" style="margin-top: 12px; width: 100%;">
-        📅 Gérer les RDV
-    </button>
-</div>
+                        <div class="widget-card widget-countdown" id="rdv-widget">
+                            <div class="rdv-header-info">
+                                <span class="countdown-number" id="rdv-countdown">—</span>
+                                <span class="countdown-label" id="rdv-label">Aucun RDV prévu</span>
+                                <span id="rdv-total-badge" class="rdv-badge" style="display: none;">0 RDV</span>
+                            </div>
+                            <button id="open-rdv-manager-btn" class="btn-primary" style="margin-top: 12px; width: 100%;">📅 Gérer les RDV</button>
+                        </div>
 
-<!-- WIDGET 7 : Lieux à visiter (Point d'entrée) -->
-<div class="widget-card clickable-widget" id="widget-places-entry" style="cursor: pointer;">
-    <div class="widget-header">
-        <h3>🗺️ Lieux à visiter</h3>
-    </div>
-</div>
+                        <div class="widget-card clickable-widget" id="widget-places-entry" style="cursor: pointer;">
+                            <div class="widget-header"><h3>🗺️ Lieux à visiter</h3></div>
+                        </div>
 
-<!-- WIDGET 8 : Messagerie -->
-<div class="widget-card clickable-widget" id="widget-messaging-entry" style="cursor: pointer;">
-    <div class="widget-header">
-        <h3>💌 La Cabane</h3>
-    </div>
-    <span id="messaging-unread-badge" class="unread-badge">0</span>
-    <div class="widget-content" style="text-align: center; padding: 15px;">
-        <div style="font-size: 2.5rem; margin-bottom: 10px;">✉️</div>
-        <p style="font-size: 0.8rem; color: #718096; margin-top: 5px;" id="messaging-unread-text">Aucun message non lu</p>
-    </div>
-</div>
-
+                        <div class="widget-card clickable-widget" id="widget-messaging-entry" style="cursor: pointer;">
+                            <div class="widget-header"><h3>💌 La Cabane</h3></div>
+                            <span id="messaging-unread-badge" class="unread-badge">0</span>
+                            <div class="widget-content" style="text-align: center; padding: 15px;">
+                                <div style="font-size: 2.5rem; margin-bottom: 10px;">✉️</div>
+                                <p style="font-size: 0.8rem; color: #718096; margin-top: 5px;" id="messaging-unread-text">Aucun message non lu</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- =================================================
-                     ONGLET 2 : MON ESPACE (Profil & Humeur)
-                     ================================================= -->
+                <!-- ONGLET 2 : MON ESPACE -->
                 <div id="tab-profile" class="tab-content">
                     <div class="widget mood-widget">
-                        <div class="widget-header">
-                            <h3>💛 Mon humeur du jour</h3>
-                            <p style="font-size: 0.85rem; color: var(--primary); margin-top: 5px;">Comment te sens-tu aujourd'hui ?</p>
-                        </div>
+                        <div class="widget-header"><h3>💛 Mon humeur du jour</h3><p style="font-size: 0.85rem; color: var(--primary); margin-top: 5px;">Comment te sens-tu aujourd'hui ?</p></div>
                         <div class="mood-selector" id="mood-selector">
-  <!-- Positif -->
-  <button class="mood-btn" data-mood="😊"><span class="emoji">😊</span><span class="label">Heureux</span></button>
-  <button class="mood-btn" data-mood="🥰"><span class="emoji">🥰</span><span class="label">Affectueux</span></button>
-  <button class="mood-btn" data-mood="🤗"><span class="emoji">🤗</span><span class="label">Câlin</span></button>
-  <button class="mood-btn" data-mood="😎"><span class="emoji">😎</span><span class="label">Confiant</span></button>
-  <button class="mood-btn" data-mood="🤪"><span class="emoji">🤪</span><span class="label">Foufou</span></button>
-  <button class="mood-btn" data-mood="😌"><span class="emoji">😌</span><span class="label">Soulagé</span></button>
-
-  <!-- Neutre -->
-  <button class="mood-btn" data-mood="😐"><span class="emoji">😐</span><span class="label">Neutre</span></button>
-  <button class="mood-btn" data-mood="😶"><span class="emoji">😶</span><span class="label">Sans émotion</span></button>
-  <button class="mood-btn" data-mood="🤔"><span class="emoji">🤔</span><span class="label">Pensif</span></button>
-  <button class="mood-btn" data-mood="😕"><span class="emoji">😕</span><span class="label">Perplexe</span></button>
-  <button class="mood-btn" data-mood="🤨"><span class="emoji">🤨</span><span class="label">Sceptique</span></button>
-  <button class="mood-btn" data-mood="😑"><span class="emoji">😑</span><span class="label">Blasé</span></button>
-
-  <!-- Négatif -->
-  <button class="mood-btn" data-mood="😨"><span class="emoji">😨</span><span class="label">Stressé</span></button>
-  <button class="mood-btn" data-mood="😢"><span class="emoji">😢</span><span class="label">Triste</span></button>
-  <button class="mood-btn" data-mood="😤"><span class="emoji">😤</span><span class="label">En colère</span></button>
-  <button class="mood-btn" data-mood="😱"><span class="emoji">😱</span><span class="label">Choqué</span></button>
-  <button class="mood-btn" data-mood="😞"><span class="emoji">😞</span><span class="label">Déçu</span></button>
-  <button class="mood-btn" data-mood="😟"><span class="emoji">😟</span><span class="label">Inquiet</span></button>
-
-  <!-- État physique -->
-  <button class="mood-btn" data-mood="🤤"><span class="emoji">🤤</span><span class="label">Affamé</span></button>
-  <button class="mood-btn" data-mood="😴"><span class="emoji">😴</span><span class="label">Fatigué</span></button>
-  <button class="mood-btn" data-mood="🥵"><span class="emoji">🥵</span><span class="label">Chaud</span></button>
-  <button class="mood-btn" data-mood="🥶"><span class="emoji">🥶</span><span class="label">Froid</span></button>
-  <button class="mood-btn" data-mood="🤢"><span class="emoji">🤢</span><span class="label">Malade</span></button>
-  <button class="mood-btn" data-mood="🤕"><span class="emoji">🤕</span><span class="label">Blessé</span></button>
-</div>
+                            <button class="mood-btn" data-mood="😊"><span class="emoji">😊</span><span class="label">Heureux</span></button>
+                            <button class="mood-btn" data-mood="🥰"><span class="emoji">🥰</span><span class="label">Affectueux</span></button>
+                            <button class="mood-btn" data-mood="🤗"><span class="emoji">🤗</span><span class="label">Câlin</span></button>
+                            <button class="mood-btn" data-mood="😎"><span class="emoji">😎</span><span class="label">Confiant</span></button>
+                            <button class="mood-btn" data-mood="🤪"><span class="emoji">🤪</span><span class="label">Foufou</span></button>
+                            <button class="mood-btn" data-mood="😌"><span class="emoji">😌</span><span class="label">Soulagé</span></button>
+                            <button class="mood-btn" data-mood="😐"><span class="emoji">😐</span><span class="label">Neutre</span></button>
+                            <button class="mood-btn" data-mood="😶"><span class="emoji">😶</span><span class="label">Sans émotion</span></button>
+                            <button class="mood-btn" data-mood="🤔"><span class="emoji">🤔</span><span class="label">Pensif</span></button>
+                            <button class="mood-btn" data-mood="😕"><span class="emoji">😕</span><span class="label">Perplexe</span></button>
+                            <button class="mood-btn" data-mood="🤨"><span class="emoji">🤨</span><span class="label">Sceptique</span></button>
+                            <button class="mood-btn" data-mood="😑"><span class="emoji">😑</span><span class="label">Blasé</span></button>
+                            <button class="mood-btn" data-mood="😨"><span class="emoji">😨</span><span class="label">Stressé</span></button>
+                            <button class="mood-btn" data-mood="😢"><span class="emoji">😢</span><span class="label">Triste</span></button>
+                            <button class="mood-btn" data-mood="😤"><span class="emoji">😤</span><span class="label">En colère</span></button>
+                            <button class="mood-btn" data-mood="😱"><span class="emoji">😱</span><span class="label">Choqué</span></button>
+                            <button class="mood-btn" data-mood="😞"><span class="emoji">😞</span><span class="label">Déçu</span></button>
+                            <button class="mood-btn" data-mood="😟"><span class="emoji">😟</span><span class="label">Inquiet</span></button>
+                            <button class="mood-btn" data-mood="🤤"><span class="emoji">🤤</span><span class="label">Affamé</span></button>
+                            <button class="mood-btn" data-mood="😴"><span class="emoji">😴</span><span class="label">Fatigué</span></button>
+                            <button class="mood-btn" data-mood="🥵"><span class="emoji">🥵</span><span class="label">Chaud</span></button>
+                            <button class="mood-btn" data-mood="🥶"><span class="emoji">🥶</span><span class="label">Froid</span></button>
+                            <button class="mood-btn" data-mood="🤢"><span class="emoji">🤢</span><span class="label">Malade</span></button>
+                            <button class="mood-btn" data-mood="🤕"><span class="emoji">🤕</span><span class="label">Blessé</span></button>
+                        </div>
                         <p id="my-mood-text" class="my-mood-text">Choisis ton humeur ci-dessous 👇</p>
                     </div>
-
-                    <!-- WIDGET ÉDITION MUSIQUE -->
                     <div class="widget music-edit-widget">
-                        <div class="widget-header">
-                            <h3>🎵 Ma musique du moment</h3>
-                        </div>
+                        <div class="widget-header"><h3>🎵 Ma musique du moment</h3></div>
                         <div class="music-edit-form" id="music-edit-form">
                             <input type="text" id="music-title-input" placeholder="Titre de la chanson" required>
                             <input type="text" id="music-artist-input" placeholder="Nom de l'artiste" required>
@@ -233,12 +176,8 @@
                             <p id="music-current-author" style="font-size: 0.75rem; color: var(--primary); font-style: italic; margin-top: 4px;"></p>
                         </div>
                     </div>
-
-                    <!-- WIDGET GESTION NIVEAU D'AMITIÉ -->
                     <div class="widget friendship-level-widget">
-                        <div class="widget-header">
-                            <h3>💛 Niveau d'amitié</h3>
-                        </div>
+                        <div class="widget-header"><h3>💛 Niveau d'amitié</h3></div>
                         <div class="friendship-current-info">
                             <p style="font-size: 0.8rem; color: var(--primary); margin-bottom: 8px;">Niveau actuel validé :</p>
                             <p id="friendship-current-display" style="font-size: 2rem; font-weight: 700; color: var(--primary-dark);">3.5+</p>
@@ -264,24 +203,14 @@
                     </div>
                 </div>
 
-                <!-- =================================================
-                     ONGLET 3 : JE PENSE À TOI (Stats & Badges)
-                     ================================================= -->
+                <!-- ONGLET 3 : JE PENSE À TOI -->
                 <div id="tab-think" class="tab-content">
                     <div class="widget think-widget-detail">
-                        <div class="widget-header">
-                            <h3>💭 Mes "Je pense à toi"</h3>
-                        </div>
+                        <div class="widget-header"><h3>💭 Mes "Je pense à toi"</h3></div>
                         <div class="think-stats-detail">
-                            <div class="think-stat-big">
-                                <span class="think-stat-value" id="my-total">0</span>
-                                <span class="think-stat-label">Total envoyés</span>
-                            </div>
+                            <div class="think-stat-big"><span class="think-stat-value" id="my-total">0</span><span class="think-stat-label">Total envoyés</span></div>
                             <div class="think-stat-divider-v"></div>
-                            <div class="think-stat-big">
-                                <span class="think-stat-value" id="my-streak">0</span>
-                                <span class="think-stat-label">Jours consécutifs 🔥</span>
-                            </div>
+                            <div class="think-stat-big"><span class="think-stat-value" id="my-streak">0</span><span class="think-stat-label">Jours consécutifs 🔥</span></div>
                         </div>
                         <div class="think-received">
                             <p><span id="other-think-name">...</span> t'a envoyé</p>
@@ -291,430 +220,266 @@
                         <div class="think-badges">
                             <h4>🏆 Badges</h4>
                             <div class="badges-grid">
-                                <div class="badge-item locked" id="badge-7">
-                                    <span class="badge-icon">🌱</span>
-                                    <span class="badge-name">7 jours</span>
-                                </div>
-                                <div class="badge-item locked" id="badge-30">
-                                    <span class="badge-icon">🌸</span>
-                                    <span class="badge-name">30 jours</span>
-                                </div>
-                                <div class="badge-item locked" id="badge-100">
-                                    <span class="badge-icon">💎</span>
-                                    <span class="badge-name">100 jours</span>
-                                </div>
-                                <div class="badge-item locked" id="badge-365">
-                                    <span class="badge-icon">👑</span>
-                                    <span class="badge-name">365 jours</span>
-                                </div>
+                                <div class="badge-item locked" id="badge-7"><span class="badge-icon">🌱</span><span class="badge-name">7 jours</span></div>
+                                <div class="badge-item locked" id="badge-30"><span class="badge-icon">🌸</span><span class="badge-name">30 jours</span></div>
+                                <div class="badge-item locked" id="badge-100"><span class="badge-icon">💎</span><span class="badge-name">100 jours</span></div>
+                                <div class="badge-item locked" id="badge-365"><span class="badge-icon">👑</span><span class="badge-name">365 jours</span></div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- =================================================
-     ONGLET 4 : CARTE DES SOUVENIRS (Layout Simplifié)
-     ================================================= -->
-<div id="tab-map" class="tab-content">
-    <div class="map-container-wrapper">
+                <!-- ONGLET 4 : CARTE DES SOUVENIRS -->
+                <div id="tab-map" class="tab-content">
+                    <div class="map-container-wrapper">
+                        <div class="map-header">
+                            <div class="header-top-row">
+                                <button class="btn-secondary" id="back-to-home-from-map" style="padding: 8px 12px; font-size: 0.9rem;">← Accueil</button>
+                                <h2>📍 Nos Lieux</h2>
+                            </div>
+                            <button class="btn-primary btn-add-full" id="add-memory-btn">+ Ajouter un souvenir</button>
+                            <button id="toggle-places-list-btn" class="btn-see-list">📋 Voir la liste des souvenirs</button>
+                        </div>
+                        <div id="map-container"></div>
+                        <div id="places-bottom-sheet" class="places-list-panel">
+                            <div class="panel-header"><h3>📍 Liste des souvenirs</h3><button id="close-bottom-sheet" class="btn-icon">✕</button></div>
+                            <div class="places-checklist" id="places-list-container"></div>
+                        </div>
+                    </div>
+                </div>
 
-        <!-- En-tête avec tous les boutons -->
-        <div class="map-header">
-            <!-- Ligne 1 : Retour + Titre -->
-            <div class="header-top-row">
-                <button class="btn-secondary" id="back-to-home-from-map" style="padding: 8px 12px; font-size: 0.9rem;">← Accueil</button>
-                <h2>📍 Nos Lieux</h2>
-            </div>
-            <!-- Ligne 2 : Bouton Ajouter -->
-            <button class="btn-primary btn-add-full" id="add-memory-btn">+ Ajouter un souvenir</button>
-            <!-- Ligne 3 : Bouton Voir la liste -->
-            <button id="toggle-places-list-btn" class="btn-see-list">
-                📋 Voir la liste des souvenirs
-            </button>
-        </div>
+                <!-- ONGLET 5 : QUESTION DU JOUR -->
+                <div id="tab-question" class="tab-content">
+                    <div class="widget question-today-widget" id="question-today-container" style="display: none;">
+                        <div class="widget-header"><h3>💬 Question du jour</h3></div>
+                        <span id="question-category-badge" class="category-badge">...</span>
+                        <p class="question-text" id="current-question-text">Chargement...</p>
+                        <div id="answer-form-container">
+                            <textarea id="my-answer-input" rows="3" placeholder="Ta réponse..."></textarea>
+                            <button id="submit-answer-btn" class="btn-primary">Envoyer ma réponse 💌</button>
+                        </div>
+                        <div id="waiting-message" style="display: none; text-align: center; color: var(--primary); font-style: italic; margin-top: 15px;">En attente de la réponse de l'autre... 💭</div>
+                    </div>
+                    <div class="widget question-history-widget">
+                        <div class="widget-header"><h3>📜 Nos échanges passés</h3></div>
+                        <div class="question-filters">
+                            <button class="filter-btn active" data-filter="all">Tout</button>
+                            <button class="filter-btn" data-filter="je_nai_jamais">Je n'ai jamais</button>
+                            <button class="filter-btn" data-filter="drole">Drôle</button>
+                            <button class="filter-btn" data-filter="connaissance">Connaissance</button>
+                            <button class="filter-btn" data-filter="general">Général</button>
+                            <button class="filter-btn" data-filter="coquin">Coquin</button>
+                            <button class="filter-btn" data-filter="hot">Hot</button>
+                            <button class="filter-btn" data-filter="tres_hot">Très Hot</button>
+                        </div>
+                        <div id="question-history-list"><p style="text-align: center; color: #a0aec0; padding: 20px;">Aucun échange pour le moment.</p></div>
+                    </div>
+                </div>
 
-        <!-- La carte prend tout l'espace restant -->
-        <div id="map-container"></div>
+                <!-- ONGLET : ON A FAIT -->
+                <div id="tab-onafait" class="tab-content">
+                    <button class="back-btn" id="onafait-back-btn"><span>←</span> Retour</button>
+                    <div class="widget onafait-widget">
+                        <div class="widget-header">
+                            <h3>✨ On a fait</h3>
+                            <p style="font-size: 0.85rem; color: var(--primary); margin-top: 5px;">Coche ce que vous avez accompli ensemble pour faire monter votre niveau d'amitié !</p>
+                        </div>
+                        <div id="onafait-list" class="onafait-list"><p style="text-align: center; color: #a0aec0; padding: 20px;">Chargement...</p></div>
+                    </div>
+                </div>
 
-        <!-- Panneau coulissant (Bottom Sheet) -->
-        <div id="places-bottom-sheet" class="places-list-panel">
-            <div class="panel-header">
-                <h3>📍 Liste des souvenirs</h3>
-                <button id="close-bottom-sheet" class="btn-icon">✕</button>
-            </div>
-            <div class="places-checklist" id="places-list-container">
-                <!-- Rempli dynamiquement par JS -->
-            </div>
-        </div>
-    </div>
-</div>
+                <!-- ================================================= -->
+                <!-- NOUVEL ONGLET : GALERIE PHOTOS                    -->
+                <!-- ================================================= -->
+                <div id="tab-gallery" class="tab-content">
+                    <button class="back-btn" id="gallery-back-btn"><span>←</span> Retour</button>
+                    <div class="widget gallery-widget">
+                        <div class="widget-header">
+                            <h3>📸 Notre Galerie</h3>
+                            <p style="font-size: 0.85rem; color: var(--primary); margin-top: 5px;">Vos souvenirs compressés et conservés pour toujours.</p>
+                        </div>
+                        <div class="upload-area">
+                            <input type="file" id="gallery-input" accept="image/*" multiple hidden>
+                            <button onclick="document.getElementById('gallery-input').click()" class="btn-primary">📷 Choisir</button>
+                            <input type="text" id="gallery-desc" placeholder="Petit souvenir... (optionnel)" class="input-field" style="flex: 1; margin: 0 10px;">
+                            <button id="upload-btn" class="btn-success" disabled>Envoyer</button>
+                        </div>
+                        <div id="gallery-grid" class="gallery-grid">
+                            <p style="text-align: center; color: #a0aec0; padding: 20px; grid-column: 1 / -1;">Chargement des souvenirs...</p>
+                        </div>
+                    </div>
+                </div>
 
-<!-- =================================================
-     ONGLET 5 : QUESTION DU JOUR
-     ================================================= -->
-<div id="tab-question" class="tab-content">
+                <!-- ONGLET : LIEUX À VISITER -->
+                <div id="tab-places" class="tab-content">
+                    <div class="places-container">
+                        <div class="places-header">
+                            <div class="header-top-row">
+                                <button class="btn-secondary" id="back-to-home-from-places" style="padding: 8px 12px; font-size: 0.9rem;">← Retour</button>
+                                <h2>🗺️ Lieux</h2>
+                            </div>
+                            <button class="btn-primary btn-add-full" id="add-place-btn">+ Ajouter un lieu</button>
+                            <button id="toggle-places-float-btn" class="btn-see-list">📋 Voir la liste des lieux</button>
+                        </div>
+                        <div id="places-map" class="places-map"></div>
+                        <div id="places-list-panel" class="places-list-panel">
+                            <div class="panel-header"><h3>📍 Checklist des lieux</h3><button id="close-places-panel" class="btn-icon">✕</button></div>
+                            <div class="places-checklist" id="places-checklist"></div>
+                        </div>
+                    </div>
+                </div>
 
-    <!-- Carte Question du Jour -->
-    <div class="widget question-today-widget" id="question-today-container" style="display: none;">
-        <div class="widget-header">
-            <h3>💬 Question du jour</h3>
-        </div>
-            <span id="question-category-badge" class="category-badge">...</span>
-        <p class="question-text" id="current-question-text">Chargement...</p>
+                <!-- Modales (inchangées, conservées pour la complétude) -->
+                <div id="place-modal" class="modal">
+                    <div class="modal-content">
+                        <span class="modal-close" id="close-place-modal">&times;</span>
+                        <h3 id="modal-title">Ajouter un lieu</h3>
+                        <form id="place-form">
+                            <input type="hidden" id="place-id">
+                            <label>Nom du lieu</label><input type="text" id="place-name" required>
+                            <label>Type de lieu</label>
+                            <select id="place-type">
+                                <option value="cascade">🌊 Cascade</option><option value="chapelle">⛪ Chapelle</option><option value="chateau">🏰 Château</option>
+                                <option value="source">💧 Source / Fontaine</option><option value="grotte">🕳️ Grotte / Gouffre</option><option value="belvedere">🔭 Belvédère / Panorama</option>
+                                <option value="parc">🌳 Parc / Jardin</option><option value="saut">🏞️ Saut / Gorge</option><option value="cimetiere">🕯️ Cimetière</option>
+                                <option value="barrage">🧱 Barrage</option><option value="labyrinthe">🌽 Labyrinthe / Ferme</option><option value="etang">🏞️ Étang / Lac</option>
+                                <option value="saline">🏭 Saline</option><option value="sentier">🥾 Sentier / Voie</option><option value="cite">🧚 Cité / Lieu insolite</option>
+                                <option value="bloc">🧗 Bloc / Escalade</option><option value="action">🎯 Action / Jeu</option><option value="piscine">🏊 Piscine / Aquaparc</option>
+                                <option value="ski">🎿 Station / Luge</option><option value="reserve">🌿 Réserve naturelle</option><option value="moulin">🏚️ Moulin</option>
+                                <option value="dolmen">🗿 Dolmen / Vestige</option><option value="autre">📍 Autre</option>
+                            </select>
+                            <label>Coordonnées GPS</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="number" step="any" id="place-lat" placeholder="Latitude" required>
+                                <input type="number" step="any" id="place-lng" placeholder="Longitude" required>
+                            </div>
+                            <label>Description / Infos</label><textarea id="place-desc" rows="3" placeholder="Infos pratiques, historique..."></textarea>
+                            <label>Photo (URL)</label><input type="text" id="place-photo" placeholder="https://...">
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <button type="submit" class="btn-primary">Enregistrer</button>
+                                <button type="button" class="btn-danger" id="delete-place-btn" style="display:none;">Supprimer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
-        <div id="answer-form-container">
-            <textarea id="my-answer-input" rows="3" placeholder="Ta réponse..."></textarea>
-            <button id="submit-answer-btn" class="btn-primary">Envoyer ma réponse 💌</button>
-        </div>
+                <div id="rdv-manager-modal" class="modal-overlay">
+                    <div class="modal-content rdv-manager-content">
+                        <button class="modal-close" id="rdv-manager-close">✕</button>
+                        <h3>📅 Nos Rendez-vous</h3>
+                        <div id="rdv-list-container-modal" class="rdv-list-container"></div>
+                        <button id="add-new-rdv-btn" class="btn-primary" style="width: 100%; margin-top: 15px;">➕ Ajouter un nouveau RDV</button>
+                    </div>
+                </div>
 
-        <div id="waiting-message" style="display: none; text-align: center; color: var(--primary); font-style: italic; margin-top: 15px;">
-            En attente de la réponse de l'autre... 💭
-        </div>
-    </div>
+                <div id="rdv-form-modal" class="modal-overlay">
+                    <div class="modal-content">
+                        <button class="modal-close" id="rdv-form-close">✕</button>
+                        <h3 id="rdv-form-title">Ajouter un RDV</h3>
+                        <form id="rdv-form">
+                            <input type="hidden" id="rdv-id">
+                            <label>Titre du RDV</label><input type="text" id="rdv-title-input" placeholder="Ex: Dîner au resto" required>
+                            <label>Date et heure</label><input type="datetime-local" id="rdv-date-input" required>
+                            <label>Lieu (optionnel)</label><input type="text" id="rdv-location-input" placeholder="Ex: Paris, Le Marais">
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <button type="submit" class="btn-primary" style="flex: 1;">Enregistrer</button>
+                                <button type="button" class="btn-danger" id="delete-rdv-btn" style="display: none; flex: 1;">Supprimer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
-    <!-- Historique -->
-    <div class="widget question-history-widget">
-        <div class="widget-header">
-            <h3>📜 Nos échanges passés</h3>
-        </div>
-         <!-- ✨ NOUVEAU : Barre de filtres par catégorie -->
-        <div class="question-filters">
-            <button class="filter-btn active" data-filter="all">Tout</button>
-            <button class="filter-btn" data-filter="je_nai_jamais">Je n'ai jamais</button>
-            <button class="filter-btn" data-filter="drole">Drôle</button>
-            <button class="filter-btn" data-filter="connaissance">Connaissance</button>
-            <button class="filter-btn" data-filter="general">Général</button>
-            <button class="filter-btn" data-filter="coquin">Coquin</button>
-            <button class="filter-btn" data-filter="hot">Hot</button>
-            <button class="filter-btn" data-filter="tres_hot">Très Hot</button>
-        </div>
-        <div id="question-history-list">
-            <!-- Les questions passées seront injectées ici par JS -->
-            <p style="text-align: center; color: #a0aec0; padding: 20px;">Aucun échange pour le moment.</p>
-        </div>
-    </div>
-</div>
+                <div id="memory-modal" class="modal-overlay">
+                    <div class="modal-content">
+                        <button class="modal-close" id="memory-modal-close">✕</button>
+                        <h3 id="memory-modal-title">Ajouter un souvenir</h3>
+                        <form id="memory-form">
+                            <input type="hidden" id="memory-id">
+                            <label>Nom du lieu</label><input type="text" id="memory-title" placeholder="Ex: Notre premier café" required>
+                            <label>Adresse (tapez pour rechercher)</label>
+                            <div style="position: relative;">
+                                <input type="text" id="memory-address" placeholder="Ex: École Saint-Maurice, Colombier" autocomplete="off">
+                                <ul id="address-suggestions" class="suggestions-list"></ul>
+                            </div>
+                            <label>Coordonnées GPS</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="number" step="any" id="memory-lat" placeholder="Latitude" required>
+                                <input type="number" step="any" id="memory-lng" placeholder="Longitude" required>
+                            </div>
+                            <label>Description</label><textarea id="memory-desc" placeholder="Une petite note... (ex: Sous la pluie ❤️)" rows="2" required></textarea>
+                            <label>Date</label><input type="date" id="memory-date" required>
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <button type="submit" class="btn-primary" style="flex: 1;">Enregistrer</button>
+                                <button type="button" class="btn-danger" id="delete-memory-btn" style="display: none; flex: 1;">Supprimer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
-<!-- =================================================
-     ONGLET : ON A FAIT
-     ================================================= -->
-<div id="tab-onafait" class="tab-content">
-    <!-- Bouton retour -->
-    <button class="back-btn" id="onafait-back-btn">
-        <span>←</span> Retour
-    </button>
+                <div id="rdv-modal" class="modal-overlay">
+                    <div class="modal-content">
+                        <button class="modal-close" id="rdv-modal-close">✕</button>
+                        <h3>📅 Prochain Rendez-vous</h3>
+                        <form id="rdv-form">
+                            <label style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600;">Titre</label>
+                            <input type="text" id="rdv-title-input" placeholder="Ex: Dîner au resto" required>
+                            <label style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600; margin-top: 10px; display: block;">Date et heure</label>
+                            <input type="datetime-local" id="rdv-date-input" required>
+                            <label style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600; margin-top: 10px; display: block;">Lieu (optionnel)</label>
+                            <input type="text" id="rdv-location-input" placeholder="Ex: Paris, Le Marais">
+                            <button type="submit" class="btn-primary" style="margin-top: 15px; width: 100%;">Enregistrer le RDV</button>
+                        </form>
+                    </div>
+                </div>
 
-    <div class="widget onafait-widget">
-        <div class="widget-header">
-            <h3>✨ On a fait</h3>
-            <p style="font-size: 0.85rem; color: var(--primary); margin-top: 5px;">Coche ce que vous avez accompli ensemble pour faire monter votre niveau d'amitié !</p>
-        </div>
-        <div id="onafait-list" class="onafait-list">
-            <p style="text-align: center; color: #a0aec0; padding: 20px;">Chargement...</p>
-        </div>
-    </div>
-</div>
+                <div id="messaging-modal" class="modal-overlay">
+                    <div class="modal-content messaging-content">
+                        <button class="modal-close" id="messaging-close">✕</button>
+                        <h3>💌 La Cabane</h3>
+                        <div id="messaging-history" class="messaging-history"><p class="empty-msg">Chargement des messages...</p></div>
+                        <div class="messaging-input-area">
+                            <div class="message-input-wrapper">
+                                <textarea id="message-input" placeholder="Écris un petit mot..." rows="2"></textarea>
+                                <button id="photo-toggle-btn" class="photo-toggle-btn" type="button" title="Ajouter une photo">📷</button>
+                                <button id="emoji-toggle-btn" class="emoji-toggle-btn" type="button" title="Ajouter un emoji">😊</button>
+                                <input type="file" id="photo-input" accept="image/*" hidden>
+                                <div id="emoji-picker" class="emoji-picker"><div class="emoji-grid"></div></div>
+                                <div id="photo-preview" class="photo-preview" style="display: none;">
+                                    <img id="photo-preview-img" src="" alt="Aperçu">
+                                    <button id="remove-photo-btn" class="remove-photo-btn" type="button">×</button>
+                                </div>
+                            </div>
+                            <button id="send-message-btn" class="btn-primary">Envoyer 💌</button>
+                        </div>
+                        <button id="clear-messages-btn" class="btn-danger" style="margin-top: 15px; width: 100%; opacity: 0.8; font-size: 0.8rem;">🗑️ Vider la messagerie (pour nous deux)</button>
+                    </div>
+                </div>
 
-<!-- =================================================
-     ONGLET : LIEUX À VISITER (Layout Simplifié)
-     ================================================= -->
-<div id="tab-places" class="tab-content">
-    <div class="places-container">
+                <!-- Lightbox Galerie avec Swipe et Navigation -->
+<div id="gallery-lightbox" class="gallery-lightbox">
+    <button class="lightbox-close" id="lightbox-close">✕</button>
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev">❮</button>
 
-        <!-- En-tête avec tous les boutons -->
-        <div class="places-header">
-            <!-- Ligne 1 : Retour + Titre -->
-            <div class="header-top-row">
-                <button class="btn-secondary" id="back-to-home-from-places" style="padding: 8px 12px; font-size: 0.9rem;">← Retour</button>
-                <h2>🗺️ Lieux</h2>
-            </div>
-            <!-- Ligne 2 : Bouton Ajouter -->
-            <button class="btn-primary btn-add-full" id="add-place-btn">+ Ajouter un lieu</button>
-            <!-- Ligne 3 : Bouton Voir la liste (dans le flux, plus flottant) -->
-            <button id="toggle-places-float-btn" class="btn-see-list">
-                📋 Voir la liste des lieux
-            </button>
-        </div>
+    <img id="lightbox-img" src="" alt="Photo en grand">
 
-        <!-- La carte prend tout l'espace restant -->
-        <div id="places-map" class="places-map"></div>
-
-        <!-- Panneau coulissant (Bottom Sheet) -->
-        <div id="places-list-panel" class="places-list-panel">
-            <div class="panel-header">
-                <h3>📍 Checklist des lieux</h3>
-                <button id="close-places-panel" class="btn-icon">✕</button>
-            </div>
-            <div class="places-checklist" id="places-checklist">
-                <!-- Rempli dynamiquement par JS -->
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modale de gestion d'un lieu -->
-<div id="place-modal" class="modal">
-    <div class="modal-content">
-        <span class="modal-close" id="close-place-modal">&times;</span>
-        <h3 id="modal-title">Ajouter un lieu</h3>
-        <form id="place-form">
-            <input type="hidden" id="place-id">
-
-            <label>Nom du lieu</label>
-            <input type="text" id="place-name" required>
-
-            <label>Type de lieu</label>
-            <select id="place-type">
-                <option value="cascade">🌊 Cascade</option>
-                <option value="chapelle">⛪ Chapelle</option>
-                <option value="chateau">🏰 Château</option>
-                <option value="source">💧 Source / Fontaine</option>
-                <option value="grotte">🕳️ Grotte / Gouffre</option>
-                <option value="belvedere">🔭 Belvédère / Panorama</option>
-                <option value="parc">🌳 Parc / Jardin</option>
-                <option value="saut">🏞️ Saut / Gorge</option>
-                <option value="cimetiere">🕯️ Cimetière</option>
-                <option value="barrage">🧱 Barrage</option>
-                <option value="labyrinthe">🌽 Labyrinthe / Ferme</option>
-                <option value="etang">🏞️ Étang / Lac</option>
-                <option value="saline">🏭 Saline</option>
-                <option value="sentier">🥾 Sentier / Voie</option>
-                <option value="cite">🧚 Cité / Lieu insolite</option>
-                <option value="bloc">🧗 Bloc / Escalade</option>
-                <option value="action">🎯 Action / Jeu</option>
-                <option value="piscine">🏊 Piscine / Aquaparc</option>
-                <option value="ski">🎿 Station / Luge</option>
-                <option value="reserve">🌿 Réserve naturelle</option>
-                <option value="moulin">🏚️ Moulin</option>
-                <option value="dolmen">🗿 Dolmen / Vestige</option>
-                <option value="autre">📍 Autre</option>
-            </select>
-
-            <label>Coordonnées GPS</label>
-            <div style="display: flex; gap: 10px;">
-                <input type="number" step="any" id="place-lat" placeholder="Latitude" required>
-                <input type="number" step="any" id="place-lng" placeholder="Longitude" required>
-            </div>
-
-            <label>Description / Infos</label>
-            <textarea id="place-desc" rows="3" placeholder="Infos pratiques, historique..."></textarea>
-
-            <label>Photo (URL)</label>
-            <input type="text" id="place-photo" placeholder="https://...">
-
-            <div style="margin-top: 15px; display: flex; gap: 10px;">
-                <button type="submit" class="btn-primary">Enregistrer</button>
-                <button type="button" class="btn-danger" id="delete-place-btn" style="display:none;">Supprimer</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- Popup : Gestionnaire de RDV (Liste) -->
-<div id="rdv-manager-modal" class="modal-overlay">
-    <div class="modal-content rdv-manager-content">
-        <button class="modal-close" id="rdv-manager-close">✕</button>
-        <h3>📅 Nos Rendez-vous</h3>
-        <div id="rdv-list-container-modal" class="rdv-list-container">
-            <!-- La liste sera générée ici par JS -->
-        </div>
-        <button id="add-new-rdv-btn" class="btn-primary" style="width: 100%; margin-top: 15px;">
-            ➕ Ajouter un nouveau RDV
-        </button>
-    </div>
-</div>
-
-<!-- Modal : Formulaire d'Ajout / Modification d'un RDV -->
-<div id="rdv-form-modal" class="modal-overlay">
-    <div class="modal-content">
-        <button class="modal-close" id="rdv-form-close">✕</button>
-        <h3 id="rdv-form-title">Ajouter un RDV</h3>
-        <form id="rdv-form">
-            <input type="hidden" id="rdv-id">
-
-            <label>Titre du RDV</label>
-            <input type="text" id="rdv-title-input" placeholder="Ex: Dîner au resto" required>
-
-            <label>Date et heure</label>
-            <input type="datetime-local" id="rdv-date-input" required>
-
-            <label>Lieu (optionnel)</label>
-            <input type="text" id="rdv-location-input" placeholder="Ex: Paris, Le Marais">
-
-            <div style="margin-top: 15px; display: flex; gap: 10px;">
-                <button type="submit" class="btn-primary" style="flex: 1;">Enregistrer</button>
-                <button type="button" class="btn-danger" id="delete-rdv-btn" style="display: none; flex: 1;">Supprimer</button>
-            </div>
-        </form>
-    </div>
+    <button class="lightbox-nav lightbox-next" id="lightbox-next">❯</button>
+    <div class="lightbox-counter" id="lightbox-counter">1 / 1</div>
 </div>
 
             </main>
 
-            <!-- =====================================================
-                 BARRE DE NAVIGATION DU BAS
-                 ===================================================== -->
             <nav class="bottom-nav">
-                <button class="nav-btn active" data-tab="tab-home">
-                    <span class="nav-icon">🏠</span>
-                    <span class="nav-text">Accueil</span>
-                </button>
-                <button class="nav-btn" data-tab="tab-question">
-                <span class="nav-icon">💬</span>
-                <span class="nav-text">Questions</span>
-                </button>
-                <button class="nav-btn" data-tab="tab-map">
-                    <span class="nav-icon">📍</span>
-                    <span class="nav-text">Carte</span>
-                </button>
-                <button class="nav-btn" data-tab="tab-think">
-                    <span class="nav-icon">💭</span>
-                    <span class="nav-text">Pensées</span>
-                </button>
-                <button class="nav-btn" data-tab="tab-profile">
-                    <span class="nav-icon">🤍</span>
-                    <span class="nav-text">Moi</span>
-                </button>
+                <button class="nav-btn active" data-tab="tab-home"><span class="nav-icon">🏠</span><span class="nav-text">Accueil</span></button>
+                <button class="nav-btn" data-tab="tab-question"><span class="nav-icon">💬</span><span class="nav-text">Questions</span></button>
+                <button class="nav-btn" data-tab="tab-map"><span class="nav-icon">📍</span><span class="nav-text">Carte</span></button>
+                <button class="nav-btn" data-tab="tab-think"><span class="nav-icon">💭</span><span class="nav-text">Pensées</span></button>
+                <button class="nav-btn" data-tab="tab-profile"><span class="nav-icon">🤍</span><span class="nav-text">Moi</span></button>
             </nav>
-
-        </div> <!-- Fin de #main-screen -->
-
-               <!-- =========================================================
-             OVERLAYS & POPUPS (En dehors du main pour être au-dessus)
-             ========================================================= -->
-
-                <!-- Lightbox Photo -->
-        <div id="lightbox" class="lightbox">
-            <button class="lightbox-close" id="lightbox-close">✕</button>
-            <img id="lightbox-img" src="" alt="Photo en grand">
         </div>
-
-        <!-- Popup Je pense à toi -->
-        <div id="think-popup" class="think-popup">
-            <div class="think-popup-content">
-                <button class="popup-close" id="popup-close">✕</button>
-                <span class="popup-heart">💗</span>
-                <h3 class="popup-title" id="popup-title-text">Pense à toi !</h3>
-                <p class="popup-streak-text" id="popup-streak-text"></p>
-                <button class="popup-respond-btn" id="think-popup-close-btn">Merci ! 🤍</button>
-            </div>
-        </div>
-
-        <!-- Popup Validation Niveau d'Amitié -->
-        <div id="friendship-validation-popup" class="friendship-popup">
-            <div class="friendship-popup-content">
-                <span class="popup-heart">💛</span>
-                <h3 class="popup-title">Nouveau niveau d'amitié !</h3>
-                <p class="popup-text" id="popup-text">Marc propose de passer à 3.8+</p>
-                <div class="popup-actions">
-                    <button id="popup-reject-btn" class="popup-btn popup-btn-secondary">Plus tard</button>
-                    <button id="popup-accept-btn" class="popup-btn popup-btn-primary">Valider 💛</button>
-                </div>
-            </div>
-        </div>
-
-      <!-- Carte Souvenir -->
-<div id="memory-modal" class="modal-overlay">
-    <div class="modal-content">
-        <button class="modal-close" id="memory-modal-close">✕</button>
-        <h3 id="memory-modal-title">Ajouter un souvenir</h3>
-        <form id="memory-form">
-            <input type="hidden" id="memory-id">
-
-            <label>Nom du lieu</label>
-            <input type="text" id="memory-title" placeholder="Ex: Notre premier café" required>
-
-            <label>Adresse (tapez pour rechercher)</label>
-            <div style="position: relative;">
-                <input type="text" id="memory-address" placeholder="Ex: École Saint-Maurice, Colombier" autocomplete="off">
-                <!-- Liste des suggestions -->
-                <ul id="address-suggestions" class="suggestions-list"></ul>
-            </div>
-
-            <label>Coordonnées GPS</label>
-            <div style="display: flex; gap: 10px;">
-                <input type="number" step="any" id="memory-lat" placeholder="Latitude" required>
-                <input type="number" step="any" id="memory-lng" placeholder="Longitude" required>
-            </div>
-
-            <label>Description</label>
-            <textarea id="memory-desc" placeholder="Une petite note... (ex: Sous la pluie ❤️)" rows="2" required></textarea>
-
-            <label>Date</label>
-            <input type="date" id="memory-date" required>
-
-            <div style="margin-top: 15px; display: flex; gap: 10px;">
-                <button type="submit" class="btn-primary" style="flex: 1;">Enregistrer</button>
-                <button type="button" class="btn-danger" id="delete-memory-btn" style="display: none; flex: 1;">Supprimer</button>
-            </div>
-        </form>
     </div>
-</div>
 
-        <!-- ✅ MODAL RDV -->
-        <div id="rdv-modal" class="modal-overlay">
-            <div class="modal-content">
-                <button class="modal-close" id="rdv-modal-close">✕</button>
-                <h3>📅 Prochain Rendez-vous</h3>
-                <form id="rdv-form">
-                    <label style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600;">Titre</label>
-                    <input type="text" id="rdv-title-input" placeholder="Ex: Dîner au resto" required>
-
-                    <label style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600; margin-top: 10px; display: block;">Date et heure</label>
-                    <input type="datetime-local" id="rdv-date-input" required>
-
-                    <label style="font-size: 0.85rem; color: var(--primary-dark); font-weight: 600; margin-top: 10px; display: block;">Lieu (optionnel)</label>
-                    <input type="text" id="rdv-location-input" placeholder="Ex: Paris, Le Marais">
-
-                    <button type="submit" class="btn-primary" style="margin-top: 15px; width: 100%;">Enregistrer le RDV</button>
-                </form>
-            </div>
-        </div>
-
-                <!-- 🆕 MODAL MESSAGERIE : LA CABANE -->
-        <div id="messaging-modal" class="modal-overlay">
-            <div class="modal-content messaging-content">
-                <button class="modal-close" id="messaging-close">✕</button>
-                <h3>💌 La Cabane</h3>
-                <div id="messaging-history" class="messaging-history">
-                    <p class="empty-msg">Chargement des messages...</p>
-                </div>
-
-                <div class="messaging-input-area">
-                    <div class="message-input-wrapper">
-                        <textarea id="message-input" placeholder="Écris un petit mot..." rows="2"></textarea>
-                        <button id="photo-toggle-btn" class="photo-toggle-btn" type="button" title="Ajouter une photo">📷</button>
-                        <button id="emoji-toggle-btn" class="emoji-toggle-btn" type="button" title="Ajouter un emoji">😊</button>
-
-                        <input type="file" id="photo-input" accept="image/*" hidden>
-
-                        <div id="emoji-picker" class="emoji-picker">
-                            <div class="emoji-grid"></div>
-                        </div>
-
-                        <!-- Preview de la photo sélectionnée -->
-                        <div id="photo-preview" class="photo-preview" style="display: none;">
-                            <img id="photo-preview-img" src="" alt="Aperçu">
-                            <button id="remove-photo-btn" class="remove-photo-btn" type="button">×</button>
-                        </div>
-                    </div>
-                    <button id="send-message-btn" class="btn-primary">Envoyer 💌</button>
-                </div>
-
-                <button id="clear-messages-btn" class="btn-danger" style="margin-top: 15px; width: 100%; opacity: 0.8; font-size: 0.8rem;">
-                    🗑️ Vider la messagerie (pour nous deux)
-                </button>
-            </div>
-        </div>
-
-        <!-- Lightbox pour voir les photos en grand -->
-        <div id="photo-lightbox" class="photo-lightbox">
-            <span class="photo-lightbox-close" onclick="closePhotoLightbox()">×</span>
-            <img id="photo-lightbox-img" src="" alt="Photo en grand">
-        </div>
-
-    </div> <!-- Fin de #app -->
     <script type="module" src="/js/places.js"></script>
     <script type="module" src="/js/app.js"></script>
+    <script type="module" src="/js/gallery.js"></script> <!-- NOUVEAU -->
 </body>
 </html>

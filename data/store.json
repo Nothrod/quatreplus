@@ -5,43 +5,32 @@
     "profile": {
       "name": "Marc",
       "avatar": "/images/marc.jpg",
-      "mood": "🥰",
+      "mood": "🤔",
       "music": "En attente...",
       "startDate": "2023-10-27"
     },
     "thinkOfYou": {
-      "total": 63,
+      "total": 105,
       "streak": 1,
-      "lastSent": 1791675914047,
+      "lastSent": 1797939677373,
       "history": []
     },
     "pendingNotifications": [
       {
-        "id": "1791781335852",
+        "id": "1797946362528",
         "type": "info",
-        "text": "Blandine t'a envoyé un \"Je pense à toi\" ! (Série : 23 jours) 🤍",
+        "text": "Blandine t'a envoyé un \"Je pense à toi\" ! (Série : 4 jours) 🤍",
         "link": "/",
-        "createdAt": 1791781335852
-      },
-      {
-        "id": "1791873665184",
-        "type": "info",
-        "text": "Blandine t'a envoyé un \"Je pense à toi\" ! (Série : 24 jours) 🤍",
-        "link": "/",
-        "createdAt": 1791873665184
-      },
-      {
-        "id": "1791933080978",
-        "type": "info",
-        "text": "Blandine t'a envoyé un \"Je pense à toi\" ! (Série : 25 jours) 🤍",
-        "link": "/",
-        "createdAt": 1791933080978
+        "createdAt": 1797946362528
       }
     ],
     "completedOnAFait": [
       "dormir_ensemble2",
       "calin_sousvetement",
-      "calin_nue"
+      "calin_nue",
+      "dormir_ensemble3",
+      "preliminaires",
+      "massage"
     ],
     "placesToVisit": [
       {
@@ -1694,10 +1683,43 @@
         "addedBy": {
           "username": "marc"
         }
+      },
+      {
+        "id": "1795499663866",
+        "title": "Lons electro ",
+        "desc": "Weekend électro hot hot 🔥🌡️🎶",
+        "date": "2026-10-23",
+        "lat": 46.6759094,
+        "lng": 5.5393705,
+        "addedBy": {
+          "username": "blandine"
+        }
+      },
+      {
+        "id": "1795499856176",
+        "title": "Premiers dodos dans un vrai lit",
+        "desc": "On a bien profité je crois 🤪🫂",
+        "date": "2026-10-23",
+        "lat": 46.6712486,
+        "lng": 5.5612373,
+        "addedBy": {
+          "username": "blandine"
+        }
+      },
+      {
+        "id": "1795500875392",
+        "title": "Premier Kurtos 🎄",
+        "desc": "Petite inauguration du marché de Noël en mode élus t'as vu ✨",
+        "date": "2026-11-21",
+        "lat": 47.5102689,
+        "lng": 6.7982556,
+        "addedBy": {
+          "username": "blandine"
+        }
       }
     ],
-    "friendshipLevel": 3.9,
-    "updatedBy": "marc",
+    "friendshipLevel": 3.98,
+    "updatedBy": "system",
     "pendingFriendshipProposal": null,
     "reached4PlusAt": "2026-09-24T22:54:29.859Z"
   },
@@ -1712,9 +1734,9 @@
       "startDate": "2023-10-27"
     },
     "thinkOfYou": {
-      "total": 74,
-      "streak": 25,
-      "lastSent": 1791933080978,
+      "total": 133,
+      "streak": 4,
+      "lastSent": 1797946362528,
       "history": []
     },
     "pendingNotifications": [],
@@ -3370,11 +3392,44 @@
         "addedBy": {
           "username": "marc"
         }
+      },
+      {
+        "id": "1795499663866",
+        "title": "Lons electro ",
+        "desc": "Weekend électro hot hot 🔥🌡️🎶",
+        "date": "2026-10-23",
+        "lat": 46.6759094,
+        "lng": 5.5393705,
+        "addedBy": {
+          "username": "blandine"
+        }
+      },
+      {
+        "id": "1795499856176",
+        "title": "Premiers dodos dans un vrai lit",
+        "desc": "On a bien profité je crois 🤪🫂",
+        "date": "2026-10-23",
+        "lat": 46.6712486,
+        "lng": 5.5612373,
+        "addedBy": {
+          "username": "blandine"
+        }
+      },
+      {
+        "id": "1795500875392",
+        "title": "Premier Kurtos 🎄",
+        "desc": "Petite inauguration du marché de Noël en mode élus t'as vu ✨",
+        "date": "2026-11-21",
+        "lat": 47.5102689,
+        "lng": 6.7982556,
+        "addedBy": {
+          "username": "blandine"
+        }
       }
     ],
     "pendingFriendshipProposal": null,
-    "friendshipLevel": 3.9,
-    "updatedBy": "marc",
+    "friendshipLevel": 3.98,
+    "updatedBy": "system",
     "reached4PlusAt": "2026-09-24T22:54:29.858Z"
   }
 }

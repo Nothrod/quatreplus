@@ -51,6 +51,7 @@ app.use('/api/question', require('./routes/question'));
 app.use('/api/onafait', require('./routes/onafait'));
 app.use('/api/places', placesRoutes);
 app.use('/api/messaging', require('./routes/messaging'));
+app.use('/api/gallery', require('./routes/gallery'));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
